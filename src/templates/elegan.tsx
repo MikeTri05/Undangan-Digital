@@ -1,10 +1,14 @@
 import { Cormorant_Garamond } from "next/font/google";
 import type { TemplateProps } from "./types";
 import { formatTanggal, formatJam } from "@/lib/format";
+import Countdown from "@/components/undangan/countdown";
+import CopyButton from "@/components/undangan/copy-button";
+import RsvpForm from "@/components/undangan/rsvp-form";
+import Wishes from "@/components/undangan/wishes";
 
 const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "600"] });
 
-export default function Elegan({ content: c, tamu }: TemplateProps) {
+export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps) {
   const pertama = c.acara[0];
 
   return (
@@ -26,6 +30,8 @@ export default function Elegan({ content: c, tamu }: TemplateProps) {
           {c.mempelai_wanita.panggilan}
         </h1>
         <p className="mt-4 text-stone-300">{formatTanggal(pertama.tanggal)}</p>
+
+        <Countdown tanggal={pertama.tanggal} />
 
         {tamu && (
           <div className="mt-12">
@@ -93,9 +99,18 @@ export default function Elegan({ content: c, tamu }: TemplateProps) {
         </section>
       )}
 
+      {/* RSVP */}
+      <section className="px-6 py-16 text-center">
+        <h2 className={`${serif.className} text-4xl`}>Konfirmasi Kehadiran</h2>
+        <p className="mx-auto mt-3 max-w-md text-sm text-stone-500">
+          Mohon konfirmasi kehadiran Anda agar kami dapat mempersiapkan acara dengan baik.
+        </p>
+        <RsvpForm slug={slug} tamu={tamu} />
+      </section>
+
       {/* Amplop digital */}
       {c.amplop.length > 0 && (
-        <section className="px-6 py-16 text-center">
+        <section className="bg-white px-6 py-16 text-center">
           <h2 className={`${serif.className} text-4xl`}>Amplop Digital</h2>
           <p className="mx-auto mt-3 max-w-md text-sm text-stone-500">
             Doa restu Anda adalah karunia terindah bagi kami. Jika ingin memberi tanda kasih,
@@ -103,15 +118,22 @@ export default function Elegan({ content: c, tamu }: TemplateProps) {
           </p>
           <div className="mx-auto mt-8 grid max-w-md gap-4">
             {c.amplop.map((r) => (
-              <div key={r.nomor} className="rounded-2xl border border-stone-200 bg-white p-5">
+              <div key={r.nomor} className="rounded-2xl border border-stone-200 bg-stone-50 p-5">
                 <p className="text-sm uppercase tracking-widest text-stone-500">{r.bank}</p>
                 <p className="mt-1 text-xl font-semibold tracking-wider">{r.nomor}</p>
                 <p className="text-sm text-stone-500">a.n. {r.atas_nama}</p>
+                <CopyButton teks={r.nomor} />
               </div>
             ))}
           </div>
         </section>
       )}
+
+      {/* Ucapan */}
+      <section className="px-6 py-16 text-center">
+        <h2 className={`${serif.className} text-4xl`}>Doa &amp; Ucapan</h2>
+        <Wishes slug={slug} tamu={tamu} awal={ucapan} />
+      </section>
 
       <footer className="bg-stone-900 px-6 py-10 text-center text-stone-300">
         <p className={`${serif.className} text-2xl text-stone-50`}>

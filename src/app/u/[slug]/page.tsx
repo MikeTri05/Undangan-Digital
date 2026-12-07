@@ -15,15 +15,12 @@ async function getInvitation(slug: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("invitations")
-    .select("slug, template_id, content")
+    .select("id, slug, template_id, content")
     .eq("slug", slug)
     .maybeSingle();
 
   if (error) console.error("Supabase error:", error);
-  if (!data) {
-    console.error("Tidak ada data untuk slug:", slug);
-    return null;
-  }
+  if (!data) return null;
 
   const parsed = contentSchema.safeParse(data.content);
   if (!parsed.success) {
@@ -31,7 +28,22 @@ async function getInvitation(slug: string) {
     return null;
   }
 
-  return { templateId: data.template_id as string, content: parsed.data };
+  return {
+    id: data.id as string,
+    templateId: data.template_id as string,
+    content: parsed.data,
+  };
+}
+
+async function getUcapan(invitationId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("wishes")
+    .select("id, nama, pesan")
+    .eq("invitation_id", invitationId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  return data ?? [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -55,8 +67,9 @@ export default async function UndanganPage({ params, searchParams }: Props) {
   const inv = await getInvitation(slug);
   if (!inv) notFound();
 
+  const ucapan = await getUcapan(inv.id);
   const Template = templates[inv.templateId] ?? templates.elegan;
   const tamu = typeof to === "string" ? to.slice(0, 60) : undefined;
 
-  return <Template content={inv.content} tamu={tamu} />;
+  return <Template slug={slug} content={inv.content} tamu={tamu} ucapan={ucapan} />;
 }
