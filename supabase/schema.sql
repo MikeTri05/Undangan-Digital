@@ -173,3 +173,18 @@ grant execute on function public.kirim_ucapan(text, text, text) to anon, authent
 insert into public.templates (id, nama, kategori) values
   ('elegan', 'Elegan Klasik', 'pernikahan'),
   ('floral', 'Floral Lembut', 'pernikahan');
+
+-- Bucket publik untuk foto undangan (maks 5 MB per file)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('undangan', 'undangan', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+
+-- Hanya admin (user yang login) yang boleh upload, ubah, dan hapus
+create policy "admin upload foto" on storage.objects
+  for insert to authenticated with check (bucket_id = 'undangan');
+
+create policy "admin ubah foto" on storage.objects
+  for update to authenticated using (bucket_id = 'undangan');
+
+create policy "admin hapus foto" on storage.objects
+  for delete to authenticated using (bucket_id = 'undangan');

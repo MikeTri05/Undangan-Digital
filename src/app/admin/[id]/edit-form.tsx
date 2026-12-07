@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { contentSchema, type InvitationContent } from "@/lib/invitation-schema";
 import { kontenAwal } from "@/lib/default-content";
 import { daftarTemplate } from "@/templates/daftar";
+import FotoUploader from "@/components/admin/foto-uploader";
 
 type Status = "draft" | "published" | "archived";
 type Acara = InvitationContent["acara"][number];
@@ -255,7 +256,23 @@ export default function EditForm({ id }: { id: string }) {
           </Kolom>
         </Kartu>
       ))}
+            <Kartu judul="Foto sampul (opsional)">
+        <FotoUploader
+          invitationId={id}
+          maks={1}
+          nilai={c.foto_sampul ? [c.foto_sampul] : []}
+          onChange={(urls) => setC((p) => ({ ...p, foto_sampul: urls[0] }))}
+        />
+      </Kartu>
 
+      <Kartu judul="Galeri (opsional)">
+        <FotoUploader
+          invitationId={id}
+          maks={12}
+          nilai={c.galeri}
+          onChange={(urls) => setC((p) => ({ ...p, galeri: urls }))}
+        />
+      </Kartu>
       <Kartu judul="Kutipan pembuka (opsional)">
         <textarea
           value={c.kutipan ?? ""}
