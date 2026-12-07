@@ -184,6 +184,12 @@ export default function EditForm({ id }: { id: string }) {
           <h1 className="text-2xl font-semibold">Edit undangan</h1>
         </div>
         <div className="flex gap-2">
+          <Link
+           href={`/admin/${id}/tamu`}
+           className="rounded-full bg-stone-900 px-4 py-2 text-sm text-stone-50"
+          >
+           Tamu &amp; RSVP
+          </Link>
           <button onClick={salinLink} className="rounded-full border border-stone-300 bg-white px-4 py-2 text-sm">
             Salin link
           </button>
