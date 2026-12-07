@@ -11,7 +11,7 @@ const acaraSchema = z.object({
   tanggal: z.string(),
   lokasi: z.string(),
   alamat: z.string(),
-  maps_url: z.string().url().optional(),
+  maps_url: z.union([z.string().url(), z.literal("")]).optional(),
 });
 
 const rekeningSchema = z.object({
@@ -25,7 +25,7 @@ export const contentSchema = z.object({
   mempelai_wanita: mempelaiSchema,
   kutipan: z.string().optional(),
   acara: z.array(acaraSchema).min(1),
-  foto_sampul: z.string().url().optional(),
+  foto_sampul: z.union([z.string().url(), z.literal("")]).optional(),
   galeri: z.array(z.string().url()).default([]),
   amplop: z.array(rekeningSchema).default([]),
 });

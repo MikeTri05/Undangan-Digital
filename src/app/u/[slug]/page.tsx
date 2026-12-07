@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -12,6 +13,7 @@ type Props = {
 };
 
 async function getInvitation(slug: string) {
+  await connection();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("invitations")

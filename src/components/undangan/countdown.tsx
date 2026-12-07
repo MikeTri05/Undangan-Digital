@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 function hitungSisa(target: number) {
+  if (Number.isNaN(target)) return null;
   const d = Math.max(0, target - Date.now());
   return {
     hari: Math.floor(d / 86_400_000),

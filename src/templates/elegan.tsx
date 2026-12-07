@@ -52,8 +52,8 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
 
       {/* Mempelai */}
       <section className="mx-auto grid max-w-3xl gap-10 px-6 py-16 text-center sm:grid-cols-2">
-        {[c.mempelai_pria, c.mempelai_wanita].map((m) => (
-          <div key={m.nama}>
+        {[c.mempelai_pria, c.mempelai_wanita].map((m, i) => (
+            <div key={i}>
             <h2 className={`${serif.className} text-3xl`}>{m.nama}</h2>
             <p className="mt-2 text-sm text-stone-500">{m.orang_tua}</p>
           </div>
@@ -64,8 +64,8 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
       <section className="bg-white px-6 py-16">
         <h2 className={`${serif.className} text-center text-4xl`}>Rangkaian Acara</h2>
         <div className="mx-auto mt-10 grid max-w-3xl gap-6 sm:grid-cols-2">
-          {c.acara.map((a) => (
-            <div key={a.nama + a.tanggal} className="rounded-2xl border border-stone-200 p-6 text-center">
+          {c.acara.map((a, i) => (
+            <div key={i} className="rounded-2xl border border-stone-200 p-6 text-center">
               <h3 className={`${serif.className} text-2xl`}>{a.nama}</h3>
               <p className="mt-3 font-medium">{formatTanggal(a.tanggal)}</p>
               <p className="text-stone-500">{formatJam(a.tanggal)}</p>
@@ -108,7 +108,7 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
         <RsvpForm slug={slug} tamu={tamu} />
       </section>
 
-      {/* Amplop digital */}
+        {/* Amplop digital */}
       {c.amplop.length > 0 && (
         <section className="bg-white px-6 py-16 text-center">
           <h2 className={`${serif.className} text-4xl`}>Amplop Digital</h2>
@@ -117,8 +117,8 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
             dapat melalui:
           </p>
           <div className="mx-auto mt-8 grid max-w-md gap-4">
-            {c.amplop.map((r) => (
-              <div key={r.nomor} className="rounded-2xl border border-stone-200 bg-stone-50 p-5">
+            {c.amplop.map((r, i) => (
+              <div key={i} className="rounded-2xl border border-stone-200 bg-stone-50 p-5">
                 <p className="text-sm uppercase tracking-widest text-stone-500">{r.bank}</p>
                 <p className="mt-1 text-xl font-semibold tracking-wider">{r.nomor}</p>
                 <p className="text-sm text-stone-500">a.n. {r.atas_nama}</p>
