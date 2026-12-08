@@ -196,3 +196,124 @@ set file_size_limit = 10485760,  -- 10 MB
       'audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/ogg'
     ]
 where id = 'undangan';
+
+create policy "admin lihat foto" on storage.objects
+  for select to authenticated using (bucket_id = 'undangan');
+
+insert into public.templates (id, nama, kategori)
+values ('nias', 'Adat Nias', 'pernikahan')
+on conflict (id) do nothing;
+
+insert into public.invitations (owner_id, template_id, slug, status, content)
+select owner_id, 'nias', 'demo-nias', 'published', content
+from public.invitations
+where slug = 'demo-rizky-ayu'
+on conflict (slug) do nothing;
+
+-- Kode unik per tamu + waktu check-in
+alter table public.guests
+  add column if not exists kode text not null
+    default upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6)),
+  add column if not exists checkin_at timestamptz;
+
+create unique index if not exists guests_invitation_kode
+  on public.guests (invitation_id, kode);
+
+-- PIN untuk penerima tamu
+alter table public.invitations
+  add column if not exists pin_checkin text;
+
+-- Ambil nama tamu dari kode (untuk kartu QR di undangan)
+create or replace function public.tamu_dari_kode(p_slug text, p_kode text)
+returns table (nama text, kode text)
+language sql stable security definer set search_path = '' as $$
+  select g.nama, g.kode
+  from public.guests g
+  join public.invitations i on i.id = g.invitation_id
+  where i.slug = p_slug
+    and g.kode = upper(trim(p_kode))
+    and (
+      (i.status = 'published' and (i.expires_at is null or i.expires_at > now()))
+      or i.owner_id = (select auth.uid())
+    )
+  limit 1;
+$$;
+
+-- Proses check-in oleh penerima tamu (butuh PIN)
+create or replace function public.checkin_tamu(p_slug text, p_pin text, p_kode text)
+returns table (hasil text, nama_tamu text, waktu timestamptz)
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_inv uuid;
+  v_id uuid;
+  v_nama text;
+  v_waktu timestamptz;
+begin
+  select id into v_inv from public.invitations
+  where slug = p_slug and pin_checkin is not null and pin_checkin = p_pin;
+  if v_inv is null then
+    raise exception 'PIN salah';
+  end if;
+
+  select g.id, g.nama, g.checkin_at into v_id, v_nama, v_waktu
+  from public.guests g
+  where g.invitation_id = v_inv and g.kode = upper(trim(p_kode));
+
+  if v_id is null then
+    return query select 'tidak_ditemukan'::text, null::text, null::timestamptz;
+  elsif v_waktu is not null then
+    return query select 'sudah'::text, v_nama, v_waktu;
+  else
+    update public.guests set checkin_at = now() where id = v_id;
+    return query select 'berhasil'::text, v_nama, now();
+  end if;
+end; $$;
+
+-- Daftar tamu untuk halaman pemindai (butuh PIN)
+create or replace function public.daftar_checkin(p_slug text, p_pin text)
+returns table (kode text, nama_tamu text, waktu timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_inv uuid;
+begin
+  select id into v_inv from public.invitations
+  where slug = p_slug and pin_checkin is not null and pin_checkin = p_pin;
+  if v_inv is null then
+    raise exception 'PIN salah';
+  end if;
+
+  return query
+    select g.kode, g.nama, g.checkin_at
+    from public.guests g
+    where g.invitation_id = v_inv
+    order by g.nama;
+end; $$;
+
+grant execute on function public.tamu_dari_kode(text, text) to anon, authenticated;
+grant execute on function public.checkin_tamu(text, text, text) to anon, authenticated;
+grant execute on function public.daftar_checkin(text, text) to anon, authenticated;
+
+update storage.buckets
+set file_size_limit = 10485760,  -- 10 MB
+    allowed_mime_types = array[
+      'image/jpeg', 'image/png', 'image/webp',
+      'audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/ogg'
+    ]
+where id = 'undangan';
+
+-- Pratinjau undangan (termasuk draft) dengan ID rahasia
+create or replace function public.pratinjau_undangan(p_slug text, p_id uuid)
+returns table (id uuid, template_id text, content jsonb)
+language sql stable security definer set search_path = '' as $$
+  select i.id, i.template_id, i.content
+  from public.invitations i
+  where i.slug = p_slug and i.id = p_id;
+$$;
+
+grant execute on function public.pratinjau_undangan(text, uuid) to anon, authenticated;
+
+insert into public.invitations (owner_id, template_id, slug, status, content)
+select owner_id, 'floral', 'demo-floral', 'published', content
+from public.invitations
+where slug = 'demo-rizky-ayu'
+on conflict (slug) do nothing;
