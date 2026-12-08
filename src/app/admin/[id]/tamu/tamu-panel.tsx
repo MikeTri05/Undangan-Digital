@@ -1,24 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
-type Tamu = { id: string; nama: string; no_wa: string | null };
+type Tamu = { id: string; nama: string; no_wa: string | null; kode: string; checkin_at: string | null };
 type Rsvp = { id: string; nama: string; hadir: boolean; jumlah: number; created_at: string };
 type Ucapan = { id: string; nama: string; pesan: string; tampil: boolean };
-type Konten = { mempelai_pria?: { panggilan?: string }; mempelai_wanita?: { panggilan?: string } };
+type Konten = {
+  mempelai_pria?: { panggilan?: string };
+  mempelai_wanita?: { panggilan?: string };
+  qr_checkin?: boolean;
+};
 
 function nomorWa(no: string) {
   const angka = no.replace(/\D/g, "");
   return angka.startsWith("0") ? "62" + angka.slice(1) : angka;
 }
 
-function linkTamu(slug: string, nama: string) {
-  return `${window.location.origin}/u/${slug}?${new URLSearchParams({ to: nama })}`;
+function linkTamu(slug: string, t: Tamu, pakaiKode: boolean) {
+  const q: Record<string, string> = pakaiKode ? { to: t.nama, k: t.kode } : { to: t.nama };
+  return `${window.location.origin}/u/${slug}?${new URLSearchParams(q)}`;
 }
 
-function Kartu({ judul, aksi, children }: { judul: string; aksi?: React.ReactNode; children: React.ReactNode }) {
+function jam(iso: string) {
+  return new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+}
+
+function Kartu({ judul, aksi, children }: { judul: string; aksi?: ReactNode; children: ReactNode }) {
   return (
     <section className="rounded-2xl border border-stone-200 bg-white p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -34,6 +43,8 @@ export default function TamuPanel({ id }: { id: string }) {
   const [memuat, setMemuat] = useState(true);
   const [slug, setSlug] = useState("");
   const [judul, setJudul] = useState("");
+  const [qrAktif, setQrAktif] = useState(false);
+  const [pin, setPin] = useState("");
   const [tamu, setTamu] = useState<Tamu[]>([]);
   const [rsvp, setRsvp] = useState<Rsvp[]>([]);
   const [ucapan, setUcapan] = useState<Ucapan[]>([]);
@@ -43,8 +54,8 @@ export default function TamuPanel({ id }: { id: string }) {
   const muat = useCallback(async () => {
     const sb = createClient();
     const [inv, t, r, u] = await Promise.all([
-      sb.from("invitations").select("slug, content").eq("id", id).maybeSingle(),
-      sb.from("guests").select("id, nama, no_wa").eq("invitation_id", id).order("created_at"),
+      sb.from("invitations").select("slug, content, pin_checkin").eq("id", id).maybeSingle(),
+      sb.from("guests").select("id, nama, no_wa, kode, checkin_at").eq("invitation_id", id).order("created_at"),
       sb
         .from("rsvps")
         .select("id, nama, hadir, jumlah, created_at")
@@ -60,6 +71,8 @@ export default function TamuPanel({ id }: { id: string }) {
     if (inv.data) {
       const c = inv.data.content as Konten;
       setSlug(inv.data.slug);
+      setPin(inv.data.pin_checkin ?? "");
+      setQrAktif(!!c.qr_checkin);
       setJudul(`${c.mempelai_pria?.panggilan ?? "?"} & ${c.mempelai_wanita?.panggilan ?? "?"}`);
     }
     setTamu((t.data as Tamu[]) ?? []);
@@ -102,12 +115,12 @@ export default function TamuPanel({ id }: { id: string }) {
   }
 
   async function salinLink(t: Tamu) {
-    await navigator.clipboard.writeText(linkTamu(slug, t.nama));
+    await navigator.clipboard.writeText(linkTamu(slug, t, qrAktif));
     setInfo(`Link untuk ${t.nama} disalin.`);
   }
 
   async function salinSemua() {
-    const teks = tamu.map((t) => `${t.nama}\n${linkTamu(slug, t.nama)}`).join("\n\n");
+    const teks = tamu.map((t) => `${t.nama}\n${linkTamu(slug, t, qrAktif)}`).join("\n\n");
     await navigator.clipboard.writeText(teks);
     setInfo(`${tamu.length} link tamu disalin. Tinggal tempel ke chat klien.`);
   }
@@ -116,10 +129,26 @@ export default function TamuPanel({ id }: { id: string }) {
     const pesan =
       `Kepada Yth.\n${t.nama}\n\n` +
       `Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami, ${judul}.\n\n` +
-      `Info lengkap acara dan konfirmasi kehadiran:\n${linkTamu(slug, t.nama)}\n\n` +
+      `Info lengkap acara${qrAktif ? ", konfirmasi kehadiran, dan QR masuk" : " dan konfirmasi kehadiran"}:\n` +
+      `${linkTamu(slug, t, qrAktif)}\n\n` +
       `Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir. Terima kasih.`;
     const tujuan = t.no_wa ? `https://wa.me/${t.no_wa}` : "https://wa.me/";
     window.open(`${tujuan}?text=${encodeURIComponent(pesan)}`, "_blank");
+  }
+
+  // ---------- check-in ----------
+  async function simpanPin() {
+    if (!/^\d{4,8}$/.test(pin)) {
+      setInfo("PIN harus 4–8 digit angka.");
+      return;
+    }
+    const { error } = await createClient().from("invitations").update({ pin_checkin: pin }).eq("id", id);
+    setInfo(error ? `Gagal menyimpan PIN: ${error.message}` : "PIN check-in disimpan.");
+  }
+
+  async function salinLinkPemindai() {
+    await navigator.clipboard.writeText(`${window.location.origin}/checkin/${slug}`);
+    setInfo("Link halaman pemindai disalin. Kirim ke penerima tamu bersama PIN-nya.");
   }
 
   // ---------- rsvp ----------
@@ -164,6 +193,7 @@ export default function TamuPanel({ id }: { id: string }) {
     { label: "RSVP masuk", nilai: rsvp.length },
     { label: "Akan hadir (orang)", nilai: totalOrang },
     { label: "Tidak hadir", nilai: rsvp.length - hadir.length },
+    ...(qrAktif ? [{ label: "Sudah check-in", nilai: tamu.filter((t) => t.checkin_at).length }] : []),
   ];
   const tombolKecil = "rounded-full border border-stone-300 px-3 py-1 text-xs hover:bg-stone-100";
 
@@ -178,7 +208,7 @@ export default function TamuPanel({ id }: { id: string }) {
 
       {info && <p className="rounded-xl bg-green-50 px-4 py-2 text-sm text-green-800">{info}</p>}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className={`grid grid-cols-2 gap-3 ${qrAktif ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}>
         {statistik.map((s) => (
           <div key={s.label} className="rounded-2xl border border-stone-200 bg-white p-4">
             <p className="text-2xl font-semibold">{s.nilai}</p>
@@ -186,6 +216,34 @@ export default function TamuPanel({ id }: { id: string }) {
           </div>
         ))}
       </div>
+
+      {qrAktif && (
+        <Kartu judul="Check-in di lokasi">
+          <p className="text-sm text-stone-500">
+            Buat PIN, lalu kirim link pemindai dan PIN-nya ke penerima tamu. Mereka membukanya di HP saat acara.
+          </p>
+          <div className="mt-4 flex flex-wrap items-end gap-3">
+            <label className="grid gap-1 text-sm">
+              <span className="text-stone-600">PIN (4–8 digit)</span>
+              <input
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                inputMode="numeric"
+                className="w-40 rounded-xl border border-stone-300 px-3 py-2 text-sm tracking-[0.3em]"
+              />
+            </label>
+            <button onClick={simpanPin} className="rounded-full bg-stone-900 px-5 py-2 text-sm text-stone-50">
+              Simpan PIN
+            </button>
+            <button onClick={salinLinkPemindai} className={tombolKecil}>
+              Salin link pemindai
+            </button>
+            <Link href={`/checkin/${slug}`} target="_blank" className={tombolKecil}>
+              Buka pemindai
+            </Link>
+          </div>
+        </Kartu>
+      )}
 
       <Kartu judul="Tambah tamu">
         <textarea
@@ -221,8 +279,18 @@ export default function TamuPanel({ id }: { id: string }) {
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 px-4 py-2"
             >
               <div>
-                <p className="text-sm font-medium">{t.nama}</p>
-                {t.no_wa && <p className="text-xs text-stone-400">+{t.no_wa}</p>}
+                <p className="text-sm font-medium">
+                  {t.nama}
+                  {qrAktif && <span className="ml-2 font-mono text-xs text-stone-400">{t.kode}</span>}
+                </p>
+                <p className="text-xs text-stone-400">
+                  {t.no_wa ? `+${t.no_wa}` : "Tanpa nomor WA"}
+                  {qrAktif && t.checkin_at && (
+                    <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-green-800">
+                      Check-in {jam(t.checkin_at)}
+                    </span>
+                  )}
+                </p>
               </div>
               <div className="flex gap-2">
                 <button onClick={() => salinLink(t)} className={tombolKecil}>

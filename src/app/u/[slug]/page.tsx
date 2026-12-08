@@ -1,6 +1,6 @@
-import { connection } from "next/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 import { contentSchema } from "@/lib/invitation-schema";
 import { templates } from "@/templates";
@@ -9,11 +9,10 @@ export const instant = false;
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ to?: string | string[] }>;
+  searchParams: Promise<{ to?: string | string[]; k?: string | string[] }>;
 };
 
 async function getInvitation(slug: string) {
-  await connection();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("invitations")
@@ -48,6 +47,20 @@ async function getUcapan(invitationId: string) {
   return data ?? [];
 }
 
+async function getKartu(slug: string, kode: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("tamu_dari_kode", { p_slug: slug, p_kode: kode });
+  const tamu = (data as { nama: string; kode: string }[] | null)?.[0];
+  if (!tamu) return undefined;
+
+  const qrSvg = await QRCode.toString(tamu.kode, {
+    type: "svg",
+    margin: 1,
+    color: { dark: "#0f0d0a", light: "#f5ecd7" },
+  });
+  return { nama: tamu.nama, kode: tamu.kode, qrSvg };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const inv = await getInvitation(slug);
@@ -64,14 +77,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function UndanganPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { to } = await searchParams;
+  const { to, k } = await searchParams;
 
   const inv = await getInvitation(slug);
   if (!inv) notFound();
 
-  const ucapan = await getUcapan(inv.id);
-  const Template = templates[inv.templateId] ?? templates.elegan;
-  const tamu = typeof to === "string" ? to.slice(0, 60) : undefined;
+  const [ucapan, kartu] = await Promise.all([
+    getUcapan(inv.id),
+    inv.content.qr_checkin && typeof k === "string" && k.length <= 12
+      ? getKartu(slug, k)
+      : Promise.resolve(undefined),
+  ]);
 
-  return <Template slug={slug} content={inv.content} tamu={tamu} ucapan={ucapan} />;
+  const Template = templates[inv.templateId] ?? templates.elegan;
+  const tamu = kartu?.nama ?? (typeof to === "string" ? to.slice(0, 60) : undefined);
+
+  return <Template slug={slug} content={inv.content} tamu={tamu} ucapan={ucapan} kartu={kartu} />;
 }

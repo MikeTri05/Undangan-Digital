@@ -8,5 +8,8 @@ export function kontenAwal(): InvitationContent {
     acara: [{ nama: "Akad Nikah", tanggal: "", lokasi: "", alamat: "", maps_url: "" }],
     galeri: [],
     amplop: [],
+    kisah: [],
+    turut_mengundang: [],
+    qr_checkin: false,
   };
 }

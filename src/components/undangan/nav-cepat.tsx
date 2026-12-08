@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 export type NavItem = {
   id: string;
   label: string;
-  ikon: "mempelai" | "acara" | "galeri" | "rsvp" | "amplop" | "ucapan";
+  ikon: "mempelai" | "acara" | "galeri" | "rsvp" | "qr" | "amplop" | "ucapan";
 };
 
 const IKON: Record<NavItem["ikon"], ReactNode> = {
@@ -36,6 +36,14 @@ const IKON: Record<NavItem["ikon"], ReactNode> = {
       <rect x="3" y="8" width="18" height="4" rx="1" />
       <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
       <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+    </>
+  ),
+    qr: (
+    <>
+      <rect width="5" height="5" x="3" y="3" rx="1" />
+      <rect width="5" height="5" x="16" y="3" rx="1" />
+      <rect width="5" height="5" x="3" y="16" rx="1" />
+      <path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1" />
     </>
   ),
   ucapan: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,

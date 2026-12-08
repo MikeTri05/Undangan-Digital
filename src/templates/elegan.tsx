@@ -68,20 +68,22 @@ function Mempelai({ m }: { m: InvitationContent["mempelai_pria"] }) {
   );
 }
 
-export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps) {
+export default function Elegan({ slug, content: c, tamu, ucapan, kartu }: TemplateProps) {
   const pertama = c.acara[0];
   const pria = c.mempelai_pria.panggilan;
   const wanita = c.mempelai_wanita.panggilan;
   const judulAcara = `${pria} & ${wanita}`;
   const latarFoto = c.foto_sampul ? { backgroundImage: `url(${c.foto_sampul})` } : undefined;
   const sudutCls = "absolute h-20 w-20 sm:h-28 sm:w-28";
+  const adaAmplop = c.amplop.length > 0 || !!c.alamat_kado;
 
   const navItems: NavItem[] = [
     { id: "mempelai", label: "Mempelai", ikon: "mempelai" },
     { id: "acara", label: "Acara", ikon: "acara" },
     ...(c.galeri.length > 0 ? [{ id: "galeri", label: "Galeri", ikon: "galeri" } as NavItem] : []),
     { id: "rsvp", label: "RSVP", ikon: "rsvp" },
-    ...(c.amplop.length > 0 ? [{ id: "amplop", label: "Amplop", ikon: "amplop" } as NavItem] : []),
+        ...(kartu ? [{ id: "qr", label: "QR", ikon: "qr" } as NavItem] : []),
+    ...(adaAmplop ? [{ id: "amplop", label: "Amplop", ikon: "amplop" } as NavItem] : []),
     { id: "ucapan", label: "Ucapan", ikon: "ucapan" },
   ];
 
@@ -170,6 +172,45 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
           </div>
         </section>
 
+        {/* Kisah cinta */}
+        {c.kisah.length > 0 && (
+          <section className="px-6 py-24">
+            <Reveal>
+              <Judul kecil="Perjalanan Kami" besar="Kisah Cinta" />
+            </Reveal>
+            <div className="relative mx-auto mt-16 max-w-3xl">
+              <div className="absolute bottom-0 left-3 top-0 w-px bg-[linear-gradient(180deg,transparent,#d4af61,transparent)] sm:left-1/2" />
+              {c.kisah.map((k, i) => {
+                const kiri = i % 2 === 0;
+                return (
+                  <Reveal
+                    key={i}
+                    className={`relative mb-14 pl-12 sm:w-1/2 ${kiri ? "sm:pl-0 sm:pr-12 sm:text-right" : "sm:ml-auto sm:pl-12"}`}
+                  >
+                    <span
+                      className={`absolute left-[6.5px] top-2 h-3 w-3 rotate-45 bg-[#d4af61] ${
+                        kiri ? "sm:left-auto sm:-right-1.5" : "sm:-left-1.5"
+                      }`}
+                    />
+                    {k.foto && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={k.foto}
+                        alt=""
+                        loading="lazy"
+                        className="mb-4 aspect-[4/3] w-full border border-[#d4af61]/20 object-cover"
+                      />
+                    )}
+                    {k.tanggal && <p className={`text-[11px] uppercase tracking-[0.3em] ${EMAS}`}>{k.tanggal}</p>}
+                    <h3 className={`${serif.className} mt-1 text-2xl`}>{k.judul}</h3>
+                    <p className="mt-2 whitespace-pre-line text-sm font-light leading-relaxed opacity-75">{k.cerita}</p>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* Acara */}
         <section id="acara" className="scroll-mt-4 bg-[#15120e] px-6 py-24">
           <Reveal>
@@ -207,7 +248,49 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
               </Reveal>
             ))}
           </div>
+
+          {c.dress_code && (
+            <Reveal className="mx-auto mt-14 max-w-md text-center">
+              <p className={`text-[11px] uppercase tracking-[0.4em] ${EMAS}`}>Dress Code</p>
+              {c.dress_code.keterangan && (
+                <p className={`${serif.className} mt-3 text-xl`}>{c.dress_code.keterangan}</p>
+              )}
+              {c.dress_code.warna.length > 0 && (
+                <div className="mt-5 flex justify-center gap-3">
+                  {c.dress_code.warna.map((w, i) => (
+                    <span key={i} className="h-9 w-9 rounded-full border border-[#d4af61]/50 p-0.5">
+                      <span className="block h-full w-full rounded-full" style={{ backgroundColor: w }} />
+                    </span>
+                  ))}
+                </div>
+              )}
+            </Reveal>
+          )}
         </section>
+
+        {/* Live streaming */}
+        {c.live_streaming && (
+          <section className="px-6 py-20 text-center">
+            <Reveal className="mx-auto max-w-md border border-[#d4af61]/30 p-2">
+              <div className="border border-[#d4af61]/15 px-6 py-10">
+                <p className={`text-[11px] uppercase tracking-[0.4em] ${EMAS}`}>Siaran Langsung</p>
+                <p className={`${serif.className} mt-3 text-2xl`}>Tidak dapat hadir?</p>
+                <p className="mt-3 text-sm font-light leading-relaxed opacity-70">
+                  {c.live_streaming.keterangan ??
+                    `Saksikan momen bahagia kami melalui ${c.live_streaming.platform}.`}
+                </p>
+                <a
+                  href={c.live_streaming.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${tombolEmas} mt-6`}
+                >
+                  Tonton di {c.live_streaming.platform}
+                </a>
+              </div>
+            </Reveal>
+          </section>
+        )}
 
         {/* Galeri */}
         {c.galeri.length > 0 && (
@@ -232,9 +315,27 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
             <RsvpForm slug={slug} tamu={tamu} gelap />
           </Reveal>
         </section>
-
-        {/* Amplop digital */}
-        {c.amplop.length > 0 && (
+                {/* Kartu masuk (QR) */}
+        {kartu && (
+          <section id="qr" className="scroll-mt-4 px-6 py-24 text-center">
+            <Reveal>
+              <Judul kecil="Kartu Masuk" besar="QR Code" />
+              <p className="mx-auto mt-6 max-w-sm text-sm font-light leading-relaxed opacity-70">
+                Tunjukkan QR ini kepada penerima tamu saat tiba di lokasi acara.
+              </p>
+              <div className="mx-auto mt-10 w-64 border border-[#d4af61]/40 p-2">
+                <div className="bg-[#f5ecd7] p-4">
+                  <div className="[&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: kartu.qrSvg }} />
+                  <p className={`${serif.className} mt-3 text-lg text-[#0f0d0a]`}>{kartu.nama}</p>
+                  <p className="text-xs tracking-[0.4em] text-[#0f0d0a]/60">{kartu.kode}</p>
+                </div>
+              </div>
+              <p className="mt-6 text-xs opacity-50">Tips: screenshot kartu ini agar mudah ditunjukkan.</p>
+            </Reveal>
+          </section>
+        )}
+        {/* Amplop digital & kado */}
+        {adaAmplop && (
           <section id="amplop" className="scroll-mt-4 px-6 py-24 text-center">
             <Reveal>
               <Judul kecil="Tanda Kasih" besar="Amplop Digital" />
@@ -254,6 +355,24 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
                   </div>
                 </Reveal>
               ))}
+
+              {c.alamat_kado && (
+                <Reveal tunda={c.amplop.length * 150}>
+                  <div className="rounded-2xl border border-[#d4af61]/40 p-6 text-left">
+                    <p className={`text-xs uppercase tracking-[0.3em] ${EMAS}`}>Kirim Kado</p>
+                    <p className={`${serif.className} mt-4 text-xl`}>{c.alamat_kado.penerima}</p>
+                    {c.alamat_kado.no_hp && <p className="text-sm opacity-60">{c.alamat_kado.no_hp}</p>}
+                    <p className="mt-2 whitespace-pre-line text-sm font-light leading-relaxed opacity-80">
+                      {c.alamat_kado.alamat}
+                    </p>
+                    <CopyButton
+                      gelap
+                      label="Salin alamat"
+                      teks={`${c.alamat_kado.penerima}${c.alamat_kado.no_hp ? ` (${c.alamat_kado.no_hp})` : ""}\n${c.alamat_kado.alamat}`}
+                    />
+                  </div>
+                </Reveal>
+              )}
             </div>
           </section>
         )}
@@ -265,6 +384,22 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
             <Wishes slug={slug} tamu={tamu} awal={ucapan} gelap />
           </Reveal>
         </section>
+
+        {/* Turut mengundang */}
+        {c.turut_mengundang.length > 0 && (
+          <section className="px-6 py-20 text-center">
+            <Reveal>
+              <Judul kecil="Turut Mengundang" besar="Keluarga Besar" />
+              <ul className="mx-auto mt-10 grid max-w-md gap-2">
+                {c.turut_mengundang.map((n, i) => (
+                  <li key={i} className={`${serif.className} text-lg opacity-85`}>
+                    {n}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </section>
+        )}
 
         {/* Penutup */}
         <footer className="relative overflow-hidden px-6 pb-36 pt-24 text-center">

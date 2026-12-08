@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 
-export default function CopyButton({ teks, gelap = false }: { teks: string; gelap?: boolean }) {
+type Props = { teks: string; gelap?: boolean; label?: string };
+
+export default function CopyButton({ teks, gelap = false, label = "Salin nomor" }: Props) {
   const [tersalin, setTersalin] = useState(false);
 
   async function salin() {
@@ -21,7 +23,7 @@ export default function CopyButton({ teks, gelap = false }: { teks: string; gela
 
   return (
     <button type="button" onClick={salin} className={cls}>
-      {tersalin ? "Tersalin ✓" : "Salin nomor"}
+      {tersalin ? "Tersalin ✓" : label}
     </button>
   );
 }

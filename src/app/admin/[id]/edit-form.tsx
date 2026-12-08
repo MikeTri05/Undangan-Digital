@@ -8,6 +8,7 @@ import { kontenAwal } from "@/lib/default-content";
 import { daftarTemplate } from "@/templates/daftar";
 import FotoUploader from "@/components/admin/foto-uploader";
 import MusikUploader from "@/components/admin/musik-uploader";
+import BagianTambahan from "@/components/admin/bagian-tambahan";
 
 type Status = "draft" | "published" | "archived";
 type Acara = InvitationContent["acara"][number];
@@ -36,10 +37,23 @@ function Kartu({ judul, children }: { judul: string; children: ReactNode }) {
 }
 
 function bersihkan(c: InvitationContent): InvitationContent {
+  const ls = c.live_streaming;
+  const ak = c.alamat_kado;
+  const dc = c.dress_code;
+
   return {
     ...c,
     kutipan: c.kutipan?.trim() || undefined,
     acara: c.acara.map((a) => ({ ...a, maps_url: a.maps_url?.trim() || undefined })),
+    kisah: c.kisah
+      .filter((k) => k.judul.trim() || k.cerita.trim())
+      .map((k) => ({ ...k, tanggal: k.tanggal?.trim() || undefined })),
+    live_streaming: ls?.url.trim()
+      ? { ...ls, url: ls.url.trim(), keterangan: ls.keterangan?.trim() || undefined }
+      : undefined,
+    alamat_kado: ak?.alamat.trim() ? { ...ak, no_hp: ak.no_hp?.trim() || undefined } : undefined,
+    dress_code: dc && (dc.keterangan.trim() || dc.warna.length > 0) ? dc : undefined,
+    turut_mengundang: c.turut_mengundang.map((s) => s.trim()).filter(Boolean),
   };
 }
 
@@ -263,7 +277,25 @@ export default function EditForm({ id }: { id: string }) {
           </Kolom>
         </Kartu>
       ))}
-            <Kartu judul="Foto sampul (opsional)">
+
+      <Kartu judul="Fitur tambahan">
+        <label className="flex cursor-pointer items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={c.qr_checkin}
+            onChange={(e) => setC((p) => ({ ...p, qr_checkin: e.target.checked }))}
+            className="mt-1 h-4 w-4"
+          />
+          <span>
+            <span className="block font-medium">QR check-in</span>
+            <span className="block text-stone-500">
+              Tamu mendapat kartu masuk ber-QR di undangannya, dan penerima tamu bisa memindainya di lokasi.
+              Atur PIN di halaman Tamu &amp; RSVP.
+            </span>
+          </span>
+        </label>
+      </Kartu>
+        <Kartu judul="Foto sampul (opsional)">
         <FotoUploader
           invitationId={id}
           maks={1}
@@ -340,7 +372,7 @@ export default function EditForm({ id }: { id: string }) {
           + Tambah acara
         </button>
       </Kartu>
-
+      <BagianTambahan id={id} c={c} setC={setC} />
       <Kartu judul="Amplop digital (opsional)">
         {c.amplop.map((r, i) => (
           <div key={i} className="grid gap-4 rounded-xl border border-stone-200 p-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
