@@ -38,7 +38,7 @@ export default function GaleriBerjalan({ foto }: { foto: string[] }) {
               key={j}
               type="button"
               onClick={() => setBuka(foto.indexOf(src))}
-              className="h-56 w-40 shrink-0 overflow-hidden border border-[#d4af61]/20 sm:h-72 sm:w-52"
+              className="h-56 w-40 shrink-0 overflow-hidden border border-[var(--u-aksen,#d4af61)]/20 sm:h-72 sm:w-52"
               aria-label="Perbesar foto"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -56,7 +56,7 @@ export default function GaleriBerjalan({ foto }: { foto: string[] }) {
         {baris(baris1, "marquee-kiri")}
         {baris(baris2, "marquee-kanan")}
       </div>
-      <p className="mt-6 text-center text-[11px] tracking-[0.2em] text-[#efe6d2]/40">Ketuk foto untuk memperbesar</p>
+      <p className="mt-6 text-center text-[11px] tracking-[0.2em] text-[var(--u-teks,#efe6d2)]/40">Ketuk foto untuk memperbesar</p>
 
       {buka !== null && (
         <div
@@ -74,7 +74,7 @@ export default function GaleriBerjalan({ foto }: { foto: string[] }) {
             type="button"
             aria-label="Tutup"
             onClick={() => setBuka(null)}
-            className="absolute right-4 top-4 h-10 w-10 text-3xl text-[#f0d68c]"
+            className="absolute right-4 top-4 h-10 w-10 text-3xl text-[var(--u-lightbox,#f0d68c)]"
           >
             ×
           </button>
@@ -87,7 +87,7 @@ export default function GaleriBerjalan({ foto }: { foto: string[] }) {
                   e.stopPropagation();
                   setBuka((buka - 1 + n) % n);
                 }}
-                className="absolute left-2 top-1/2 -translate-y-1/2 px-3 py-6 text-4xl text-[#f0d68c]"
+                className="absolute left-2 top-1/2 -translate-y-1/2 px-3 py-6 text-4xl text-[var(--u-lightbox,#f0d68c)]"
               >
                 ‹
               </button>
@@ -98,13 +98,13 @@ export default function GaleriBerjalan({ foto }: { foto: string[] }) {
                   e.stopPropagation();
                   setBuka((buka + 1) % n);
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-6 text-4xl text-[#f0d68c]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-6 text-4xl text-[var(--u-lightbox,#f0d68c)]"
               >
                 ›
               </button>
             </>
           )}
-          <p className="absolute bottom-6 text-xs tracking-[0.3em] text-[#efe6d2]/60">
+          <p className="absolute bottom-6 text-xs tracking-[0.3em] text-white/60">
             {buka + 1} / {n}
           </p>
         </div>

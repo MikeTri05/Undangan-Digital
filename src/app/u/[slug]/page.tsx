@@ -1,44 +1,54 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { contentSchema } from "@/lib/invitation-schema";
 import { templates } from "@/templates";
 
-export const instant = false;
-
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ to?: string | string[]; k?: string | string[] }>;
+  searchParams: Promise<{
+    to?: string | string[];
+    k?: string | string[];
+    pratinjau?: string | string[];
+  }>;
 };
 
-async function getInvitation(slug: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("invitations")
-    .select("id, slug, template_id, content")
-    .eq("slug", slug)
-    .maybeSingle();
+type Baris = { id: string; template_id: string; content: unknown };
 
-  if (error) console.error("Supabase error:", error);
-  if (!data) return null;
+// ---------- data ----------
+async function getInvitation(slug: string, pratinjau?: string) {
+  const sb = createPublicClient();
+  let baris: Baris | null = null;
 
-  const parsed = contentSchema.safeParse(data.content);
+  if (pratinjau && /^[0-9a-f-]{36}$/i.test(pratinjau)) {
+    // Pratinjau admin (bisa draft), butuh ID rahasia undangan
+    const { data } = await sb.rpc("pratinjau_undangan", { p_slug: slug, p_id: pratinjau });
+    baris = (data as Baris[] | null)?.[0] ?? null;
+  } else {
+    // Tamu biasa: hanya undangan yang sudah terbit (diatur oleh RLS)
+    const { data } = await sb
+      .from("invitations")
+      .select("id, template_id, content")
+      .eq("slug", slug)
+      .maybeSingle();
+    baris = data as Baris | null;
+  }
+
+  if (!baris) return null;
+
+  const parsed = contentSchema.safeParse(baris.content);
   if (!parsed.success) {
     console.error("Content tidak valid:", parsed.error.issues);
     return null;
   }
 
-  return {
-    id: data.id as string,
-    templateId: data.template_id as string,
-    content: parsed.data,
-  };
+  return { id: baris.id, templateId: baris.template_id, content: parsed.data };
 }
 
 async function getUcapan(invitationId: string) {
-  const supabase = await createClient();
-  const { data } = await supabase
+  const { data } = await createPublicClient()
     .from("wishes")
     .select("id, nama, pesan")
     .eq("invitation_id", invitationId)
@@ -48,8 +58,7 @@ async function getUcapan(invitationId: string) {
 }
 
 async function getKartu(slug: string, kode: string) {
-  const supabase = await createClient();
-  const { data } = await supabase.rpc("tamu_dari_kode", { p_slug: slug, p_kode: kode });
+  const { data } = await createPublicClient().rpc("tamu_dari_kode", { p_slug: slug, p_kode: kode });
   const tamu = (data as { nama: string; kode: string }[] | null)?.[0];
   if (!tamu) return undefined;
 
@@ -61,12 +70,19 @@ async function getKartu(slug: string, kode: string) {
   return { nama: tamu.nama, kode: tamu.kode, qrSvg };
 }
 
+// ---------- metadata (judul tab & preview WhatsApp) ----------
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const inv = await getInvitation(slug);
-  if (!inv) return { title: "Undangan tidak ditemukan" };
+  const { data } = await createPublicClient()
+    .from("invitations")
+    .select("content")
+    .eq("slug", slug)
+    .maybeSingle();
 
-  const c = inv.content;
+  const parsed = contentSchema.safeParse(data?.content);
+  if (!parsed.success) return { title: "Undangan Digital" };
+
+  const c = parsed.data;
   const title = `Undangan Pernikahan ${c.mempelai_pria.panggilan} & ${c.mempelai_wanita.panggilan}`;
   return {
     title,
@@ -75,11 +91,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function UndanganPage({ params, searchParams }: Props) {
-  const { slug } = await params;
-  const { to, k } = await searchParams;
+// ---------- halaman ----------
+export default function UndanganPage({ params, searchParams }: Props) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#0f0d0a]" />}>
+      <IsiUndangan params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
 
-  const inv = await getInvitation(slug);
+async function IsiUndangan({ params, searchParams }: Props) {
+  const { slug } = await params;
+  const { to, k, pratinjau } = await searchParams;
+
+  const inv = await getInvitation(slug, typeof pratinjau === "string" ? pratinjau : undefined);
   if (!inv) notFound();
 
   const [ucapan, kartu] = await Promise.all([

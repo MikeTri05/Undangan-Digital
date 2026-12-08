@@ -74,7 +74,7 @@ export default function NavCepat({ items }: { items: NavItem[] }) {
 
   return (
     <nav aria-label="Navigasi cepat" className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-3">
-      <div className="flex max-w-full gap-0.5 overflow-x-auto rounded-2xl border border-[#d4af61]/40 bg-[#0f0d0a]/85 p-1.5 shadow-lg shadow-black/40 backdrop-blur">
+      <div className="flex max-w-full gap-0.5 overflow-x-auto rounded-2xl border border-[var(--u-aksen,#d4af61)]/40 bg-[var(--u-latar,#0f0d0a)]/85 p-1.5 shadow-lg shadow-black/20 backdrop-blur">
         {items.map((it) => {
           const nyala = aktif === it.id;
           return (
@@ -83,7 +83,9 @@ export default function NavCepat({ items }: { items: NavItem[] }) {
               type="button"
               onClick={() => lompat(it.id)}
               className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] tracking-wide transition ${
-                nyala ? "bg-[#d4af61] text-[#0f0d0a]" : "text-[#efe6d2]/70 hover:text-[#f0d68c]"
+                nyala
+                  ? "bg-[var(--u-aksen,#d4af61)] text-[var(--u-tombol-teks,#0f0d0a)]"
+                  : "text-[var(--u-teks,#efe6d2)]/70 hover:text-[var(--u-aksen-terang,#f0d68c)]"
               }`}
             >
               <svg

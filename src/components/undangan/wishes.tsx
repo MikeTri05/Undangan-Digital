@@ -6,10 +6,10 @@ import { GAYA } from "./gaya";
 
 export type Ucapan = { id: string; nama: string; pesan: string };
 
-type Props = { slug: string; tamu?: string; awal: Ucapan[]; gelap?: boolean };
+type Props = { slug: string; tamu?: string; awal: Ucapan[]; gelap?: boolean; varian?: keyof typeof GAYA };
 
-export default function Wishes({ slug, tamu, awal, gelap = false }: Props) {
-  const g = GAYA[gelap ? "gelap" : "terang"];
+export default function Wishes({ slug, tamu, awal, gelap = false, varian }: Props) {
+  const g = GAYA[varian ?? (gelap ? "gelap" : "terang")];
   const [daftar, setDaftar] = useState<Ucapan[]>(awal);
   const [nama, setNama] = useState(tamu ?? "");
   const [pesan, setPesan] = useState("");

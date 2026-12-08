@@ -9,7 +9,6 @@ export default function Gerbang({ sampul, musik, children }: Props) {
   const [diputar, setDiputar] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  // Kunci scroll selama gerbang belum dibuka
   useEffect(() => {
     document.body.style.overflow = terbuka ? "" : "hidden";
     return () => {
@@ -17,7 +16,6 @@ export default function Gerbang({ sampul, musik, children }: Props) {
     };
   }, [terbuka]);
 
-  // Jeda musik saat tamu pindah tab/aplikasi, lanjutkan saat kembali
   useEffect(() => {
     let dijedaOtomatis = false;
     function saatBerubah() {
@@ -71,7 +69,7 @@ export default function Gerbang({ sampul, musik, children }: Props) {
         <button
           type="button"
           onClick={buka}
-          className="absolute bottom-[10%] left-1/2 -translate-x-1/2 rounded-full border border-[#d4af61]/60 bg-[#0f0d0a]/60 px-8 py-3 text-xs uppercase tracking-[0.3em] text-[#f0d68c] backdrop-blur transition hover:bg-[#d4af61] hover:text-[#0f0d0a]"
+          className="absolute bottom-[10%] left-1/2 -translate-x-1/2 rounded-full border border-[var(--u-aksen,#d4af61)]/60 bg-[var(--u-latar,#0f0d0a)]/60 px-8 py-3 text-xs uppercase tracking-[0.3em] text-[var(--u-aksen-terang,#f0d68c)] backdrop-blur transition hover:bg-[var(--u-aksen,#d4af61)] hover:text-[var(--u-tombol-teks,#0f0d0a)]"
         >
           Buka Undangan
         </button>
@@ -84,7 +82,7 @@ export default function Gerbang({ sampul, musik, children }: Props) {
           type="button"
           onClick={toggleMusik}
           aria-label={diputar ? "Jeda musik" : "Putar musik"}
-          className={`fixed bottom-24 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[#d4af61]/60 bg-[#0f0d0a]/85 text-[#f0d68c] shadow-lg shadow-black/40 backdrop-blur transition ${
+          className={`fixed bottom-24 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--u-aksen,#d4af61)]/60 bg-[var(--u-latar,#0f0d0a)]/85 text-[var(--u-aksen-terang,#f0d68c)] shadow-lg shadow-black/20 backdrop-blur transition ${
             diputar ? "" : "opacity-60"
           }`}
         >

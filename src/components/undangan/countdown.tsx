@@ -37,10 +37,10 @@ export default function Countdown({ tanggal }: { tanggal: string }) {
       {kotak.map((k) => (
         <div
           key={k.label}
-          className="w-[4.5rem] border border-[#d4af61]/40 bg-black/30 py-3 text-center backdrop-blur-sm"
+          className="w-[4.5rem] rounded-[var(--u-radius,0px)] border border-[var(--u-aksen,#d4af61)]/40 bg-[var(--u-kotak,rgba(0,0,0,0.3))] py-3 text-center backdrop-blur-sm"
         >
-          <p className="text-3xl font-light tabular-nums text-[#f0d68c]">{k.nilai ?? "--"}</p>
-          <p className="mt-1 text-[10px] uppercase tracking-[0.25em] text-[#efe6d2]/60">{k.label}</p>
+          <p className="text-3xl font-light tabular-nums text-[var(--u-aksen-terang,#f0d68c)]">{k.nilai ?? "--"}</p>
+          <p className="mt-1 text-[10px] uppercase tracking-[0.25em] text-[var(--u-teks,#efe6d2)]/60">{k.label}</p>
         </div>
       ))}
     </div>

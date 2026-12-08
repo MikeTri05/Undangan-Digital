@@ -85,3 +85,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .marquee-kiri, .marquee-kanan { animation: none; }
 }
+
+/* ===== Katalog ===== */
+html {
+  scroll-behavior: smooth;
+}

@@ -5,10 +5,10 @@ import { createClient } from "@/lib/supabase/client";
 import { GAYA } from "./gaya";
 
 type Status = "idle" | "loading" | "sukses" | "gagal";
-type Props = { slug: string; tamu?: string; gelap?: boolean };
+type Props = { slug: string; tamu?: string; gelap?: boolean; varian?: keyof typeof GAYA };
 
-export default function RsvpForm({ slug, tamu, gelap = false }: Props) {
-  const g = GAYA[gelap ? "gelap" : "terang"];
+export default function RsvpForm({ slug, tamu, gelap = false, varian }: Props) {
+  const g = GAYA[varian ?? (gelap ? "gelap" : "terang")];
   const [nama, setNama] = useState(tamu ?? "");
   const [hadir, setHadir] = useState(true);
   const [jumlah, setJumlah] = useState(1);

@@ -209,7 +209,7 @@ export default function EditForm({ id }: { id: string }) {
             Salin link
           </button>
           <Link
-            href={`/u/${slug}?to=Tamu Undangan`}
+            href={`/u/${slug}?to=Tamu Undangan&pratinjau=${id}`}
             target="_blank"
             className="rounded-full border border-stone-300 bg-white px-4 py-2 text-sm"
           >
