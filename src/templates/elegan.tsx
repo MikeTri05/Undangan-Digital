@@ -417,7 +417,7 @@ export default function Elegan({ slug, content: c, tamu, ucapan, kartu }: Templa
               href="/"
               className="mt-16 inline-block text-[10px] uppercase tracking-[0.3em] opacity-40 transition hover:opacity-80"
             >
-              Dibuat oleh Undangan Digital
+              Dibuat oleh Khaa Works
             </a>
           </Reveal>
         </footer>

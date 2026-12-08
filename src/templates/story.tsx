@@ -366,7 +366,7 @@ export default function Story({ slug, content: c, tamu, ucapan, kartu }: Templat
           {pria} &amp; {wanita}
         </p>
         <a href="/" className={`${AKTIF} mt-8 text-[10px] font-semibold uppercase tracking-[0.3em] opacity-70`}>
-          Dibuat oleh Undangan Digital
+          Dibuat oleh Khaa Works
         </a>
       </div>
     ),

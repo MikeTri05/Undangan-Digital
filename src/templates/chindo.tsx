@@ -479,7 +479,7 @@ export default function Chindo({ slug, content: c, tamu, ucapan, kartu: kartuMas
                 href="/"
                 className="mt-12 inline-block text-[10px] uppercase tracking-[0.35em] opacity-60 transition hover:opacity-100"
               >
-                Dibuat oleh Undangan Digital
+                Dibuat oleh Khaa Works
               </a>
             </Reveal>
           </footer>

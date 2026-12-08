@@ -388,7 +388,7 @@ export default function Floral({ slug, content: c, tamu, ucapan, kartu: kartuMas
                 href="/"
                 className="mt-12 inline-block text-[10px] uppercase tracking-[0.3em] opacity-40 transition hover:opacity-80"
               >
-                Dibuat oleh Undangan Digital
+                Dibuat oleh Khaa Works
               </a>
             </Reveal>
           </footer>

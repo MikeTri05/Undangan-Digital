@@ -244,8 +244,11 @@ export default function Home() {
       {/* Navbar */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-[#d4af61]/15 bg-[#0f0d0a]/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <a href="#" className={`${script.className} emas-teks px-1 text-3xl`}>
-            Undangan Digital
+          <a href="#" className="flex flex-col leading-none">
+            <span className={`${serif.className} emas-teks text-2xl font-semibold tracking-[0.18em]`}>
+              KHAA WORKS
+            </span>
+            <span className="mt-1 text-[9px] uppercase tracking-[0.45em] text-[#efe6d2]/60">Undangan Digital</span>
           </a>
           <nav className="hidden items-center gap-8 text-xs uppercase tracking-[0.25em] text-[#efe6d2]/70 md:flex">
             <a href="#template" className="hover:text-[#f0d68c]">Template</a>
@@ -254,7 +257,7 @@ export default function Home() {
             <a href="#faq" className="hover:text-[#f0d68c]">FAQ</a>
           </nav>
           <a
-            href={linkWa("Halo, saya mau tanya-tanya soal undangan digital.")}
+            href={linkWa("Halo Khaa Works, saya mau tanya-tanya soal undangan digital.")}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-full border border-[#d4af61]/50 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-[#f0d68c] transition hover:bg-[#d4af61] hover:text-[#0f0d0a]"
@@ -285,7 +288,7 @@ export default function Home() {
                 Lihat Template
               </a>
               <a
-                href={linkWa("Halo, saya mau konsultasi soal undangan digital.")}
+                href={linkWa("Halo Khaa Works, saya mau konsultasi soal undangan digital.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={tombolGaris}
@@ -346,7 +349,7 @@ export default function Home() {
                     Demo
                   </Link>
                   <a
-                    href={linkWa(`Halo, saya mau pesan undangan digital dengan template "${t.nama}".`)}
+                    href={linkWa(`Halo Khaa Works, saya mau pesan undangan digital dengan template "${t.nama}".`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={tombolEmas}
@@ -412,7 +415,7 @@ export default function Home() {
                   ))}
                 </ul>
                 <a
-                  href={linkWa(`Halo, saya tertarik dengan paket ${p.nama} (${p.harga}).`)}
+                  href={linkWa(`Halo Khaa Works, saya tertarik dengan paket ${p.nama} (${p.harga}).`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`mt-8 text-center ${p.unggulan ? tombolEmas : tombolGaris}`}
@@ -454,7 +457,7 @@ export default function Home() {
             Konsultasikan kebutuhan undanganmu, gratis dan tanpa komitmen.
           </p>
           <a
-            href={linkWa("Halo, saya mau pesan undangan digital.")}
+            href={linkWa("Halo Khaa Works, saya mau pesan undangan digital.")}
             target="_blank"
             rel="noopener noreferrer"
             className={`${tombolEmas} mt-10`}
@@ -466,8 +469,11 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-[#d4af61]/15 px-6 py-10 text-center">
-        <p className={`${script.className} emas-teks px-1 text-3xl`}>Undangan Digital</p>
-        <p className="mt-3 text-[11px] uppercase tracking-[0.3em] text-[#efe6d2]/40">© 2026 · Medan, Indonesia</p>
+        <p className={`${serif.className} emas-teks text-3xl font-semibold tracking-[0.18em]`}>KHAA WORKS</p>
+        <p className="mt-2 text-[10px] uppercase tracking-[0.45em] text-[#efe6d2]/50">Undangan Digital</p>
+        <p className="mt-5 text-[11px] uppercase tracking-[0.3em] text-[#efe6d2]/40">
+          © 2026 Khaa Works · Medan, Indonesia
+        </p>
       </footer>
     </main>
   );

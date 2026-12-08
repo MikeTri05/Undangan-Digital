@@ -428,7 +428,7 @@ export default function Nias({ slug, content: c, tamu, ucapan, kartu }: Template
                 href="/"
                 className="mt-14 inline-block text-[10px] uppercase tracking-[0.35em] opacity-50 transition hover:opacity-90"
               >
-                Dibuat oleh Undangan Digital
+                Dibuat oleh Khaa Works
               </a>
             </Reveal>
           </footer>
