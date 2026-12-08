@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 function hitungSisa(target: number) {
-  if (Number.isNaN(target)) return null;
   const d = Math.max(0, target - Date.now());
   return {
     hari: Math.floor(d / 86_400_000),
@@ -34,11 +33,14 @@ export default function Countdown({ tanggal }: { tanggal: string }) {
   ];
 
   return (
-    <div className="mt-8 flex justify-center gap-3">
+    <div className="mt-10 flex justify-center gap-3">
       {kotak.map((k) => (
-        <div key={k.label} className="w-16 rounded-xl bg-white/10 py-3 text-center backdrop-blur">
-          <p className="text-2xl font-semibold tabular-nums">{k.nilai ?? "--"}</p>
-          <p className="text-[10px] uppercase tracking-widest text-stone-300">{k.label}</p>
+        <div
+          key={k.label}
+          className="w-[4.5rem] border border-[#d4af61]/40 bg-black/30 py-3 text-center backdrop-blur-sm"
+        >
+          <p className="text-3xl font-light tabular-nums text-[#f0d68c]">{k.nilai ?? "--"}</p>
+          <p className="mt-1 text-[10px] uppercase tracking-[0.25em] text-[#efe6d2]/60">{k.label}</p>
         </div>
       ))}
     </div>

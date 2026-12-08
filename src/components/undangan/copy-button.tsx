@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export default function CopyButton({ teks }: { teks: string }) {
+export default function CopyButton({ teks, gelap = false }: { teks: string; gelap?: boolean }) {
   const [tersalin, setTersalin] = useState(false);
 
   async function salin() {
@@ -15,12 +15,12 @@ export default function CopyButton({ teks }: { teks: string }) {
     }
   }
 
+  const cls = gelap
+    ? "mt-5 rounded-full border border-[#d4af61]/50 px-5 py-1.5 text-[11px] uppercase tracking-[0.25em] text-[#f0d68c] transition hover:bg-[#d4af61] hover:text-[#0f0d0a]"
+    : "mt-3 rounded-full border border-stone-300 px-4 py-1.5 text-sm hover:bg-stone-100";
+
   return (
-    <button
-      type="button"
-      onClick={salin}
-      className="mt-3 rounded-full border border-stone-300 px-4 py-1.5 text-sm hover:bg-stone-100"
-    >
+    <button type="button" onClick={salin} className={cls}>
       {tersalin ? "Tersalin ✓" : "Salin nomor"}
     </button>
   );

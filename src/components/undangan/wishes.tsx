@@ -2,12 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { GAYA } from "./gaya";
 
 export type Ucapan = { id: string; nama: string; pesan: string };
 
-type Props = { slug: string; tamu?: string; awal: Ucapan[] };
+type Props = { slug: string; tamu?: string; awal: Ucapan[]; gelap?: boolean };
 
-export default function Wishes({ slug, tamu, awal }: Props) {
+export default function Wishes({ slug, tamu, awal, gelap = false }: Props) {
+  const g = GAYA[gelap ? "gelap" : "terang"];
   const [daftar, setDaftar] = useState<Ucapan[]>(awal);
   const [nama, setNama] = useState(tamu ?? "");
   const [pesan, setPesan] = useState("");
@@ -20,8 +22,7 @@ export default function Wishes({ slug, tamu, awal }: Props) {
 
     setLoading(true);
     setGagal(false);
-    const supabase = createClient();
-    const { error } = await supabase.rpc("kirim_ucapan", {
+    const { error } = await createClient().rpc("kirim_ucapan", {
       p_slug: slug,
       p_nama: nama,
       p_pesan: pesan,
@@ -37,15 +38,15 @@ export default function Wishes({ slug, tamu, awal }: Props) {
   }
 
   return (
-    <div className="mx-auto mt-8 max-w-md text-left">
-      <form onSubmit={kirim} className="grid gap-3">
+    <div className="mx-auto mt-10 max-w-md text-left">
+      <form onSubmit={kirim} className="grid gap-5">
         <input
           value={nama}
           onChange={(e) => setNama(e.target.value)}
           placeholder="Nama"
           maxLength={80}
           required
-          className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm"
+          className={g.input}
         />
         <textarea
           value={pesan}
@@ -54,26 +55,20 @@ export default function Wishes({ slug, tamu, awal }: Props) {
           maxLength={500}
           rows={3}
           required
-          className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm"
+          className={g.input}
         />
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-full bg-stone-900 px-5 py-2.5 text-sm text-stone-50 hover:bg-stone-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={loading} className={g.tombol}>
           {loading ? "Mengirim..." : "Kirim ucapan"}
         </button>
-        {gagal && <p className="text-center text-sm text-red-600">Gagal mengirim, silakan coba lagi.</p>}
+        {gagal && <p className={`text-center ${g.galat}`}>Gagal mengirim, silakan coba lagi.</p>}
       </form>
 
-      <div className="mt-8 grid max-h-96 gap-3 overflow-y-auto">
-        {daftar.length === 0 && (
-          <p className="text-center text-sm text-stone-400">Jadilah yang pertama memberi ucapan.</p>
-        )}
+      <div className="mt-10 grid max-h-[28rem] gap-3 overflow-y-auto pr-1">
+        {daftar.length === 0 && <p className={`text-center ${g.redup}`}>Jadilah yang pertama memberi ucapan.</p>}
         {daftar.map((u) => (
-          <div key={u.id} className="rounded-2xl border border-stone-200 bg-white p-4">
-            <p className="text-sm font-semibold">{u.nama}</p>
-            <p className="mt-1 whitespace-pre-line text-sm text-stone-600">{u.pesan}</p>
+          <div key={u.id} className={g.item}>
+            <p className={g.nama}>{u.nama}</p>
+            <p className={`mt-1 whitespace-pre-line ${g.pesan}`}>{u.pesan}</p>
           </div>
         ))}
       </div>
