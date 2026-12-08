@@ -18,4 +18,16 @@ export const daftarTemplate: TemplateInfo[] = [
     deskripsi: "Dibuka dari amplop bersegel, dengan foto polaroid, kalender, dan kartu balasan.",
     demoSlug: "demo-floral",
   },
+  {
+    id: "story",
+    nama: "Story Mode",
+    deskripsi: "Seperti Instagram Story: ketuk untuk lanjut, stiker polling, countdown, dan link.",
+    demoSlug: "demo-story",
+  },
+  {
+    id: "nias",
+    nama: "Adat Nias",
+    deskripsi: "Hitam, emas foil, dan beludru merah dengan mahkota Ni'ohulayo dan motif Nias bermakna.",
+    demoSlug: "demo-nias",
+  },  
 ];

@@ -45,4 +45,20 @@ export const GAYA = {
     redup: "text-sm text-[#4a4036]/40",
     galat: "text-sm text-red-600",
   },
+  nias: {
+    label: "text-[10px] uppercase tracking-[0.35em] text-[#c9a14a]",
+    input:
+      "w-full border-0 border-b border-[#c9a14a]/40 bg-transparent px-1 py-2.5 text-[#f3ead8] placeholder:text-[#f3ead8]/30 focus:border-[#ecd28c] focus:outline-none [&>option]:bg-[#0b0908]",
+    aktif: "border-[#c9a14a] bg-[#c9a14a] text-[#0b0908]",
+    pasif: "border-[#c9a14a]/40 text-[#f3ead8]/80",
+    pilihan: "",
+    tombol:
+      "bg-[linear-gradient(90deg,#8f6b2a,#ecd28c,#8f6b2a)] bg-[length:200%_100%] px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.35em] text-[#0b0908] transition-[background-position] duration-700 hover:bg-right disabled:opacity-60",
+    kotak: "border border-[#c9a14a]/50 p-6 text-[#f3ead8]",
+    item: "border-b border-[#c9a14a]/20 py-4",
+    nama: "text-[11px] uppercase tracking-[0.25em] text-[#c9a14a]",
+    pesan: "mt-1 text-sm font-light text-[#f3ead8]/80",
+    redup: "text-sm text-[#f3ead8]/40",
+    galat: "text-sm text-red-400",
+  },
 };

@@ -90,3 +90,64 @@ body {
 html {
   scroll-behavior: smooth;
 }
+
+/* ===== Story mode ===== */
+@keyframes isi-bar {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.story-bar {
+  animation-name: isi-bar;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes muncul {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.animasi-muncul {
+  animation: muncul 0.5s ease-out;
+}
+
+/* ===== Nias Luxe ===== */
+.emas-foil {
+  background: linear-gradient(110deg, #8f6b2a 0%, #ecd28c 25%, #b8913f 45%, #fff3c4 55%, #b8913f 65%, #ecd28c 80%, #8f6b2a 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: kilau 6s linear infinite;
+}
+
+@keyframes kilau {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+
+.garis-gambar {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: gambar 2.4s ease-in-out forwards;
+}
+
+@keyframes gambar {
+  to { stroke-dashoffset: 0; }
+}
+
+.muncul-tunda {
+  opacity: 0;
+  animation: muncul-pelan 1s ease forwards;
+}
+
+@keyframes muncul-pelan {
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emas-foil { animation: none; }
+  .garis-gambar { animation: none; stroke-dashoffset: 0; }
+  .muncul-tunda { animation: none; opacity: 1; }
+}
