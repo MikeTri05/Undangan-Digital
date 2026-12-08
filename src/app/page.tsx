@@ -4,6 +4,7 @@ import { Cormorant_Garamond, Great_Vibes, Jost } from "next/font/google";
 import { daftarTemplate } from "@/templates";
 import Reveal from "@/components/undangan/reveal";
 import { Sudut, Pemisah } from "@/templates/ornamen";
+import Karusel from "@/components/katalog/karusel";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -329,31 +330,33 @@ export default function Home() {
       </section>
 
       {/* Template */}
-      <section id="template" className="scroll-mt-20 px-6 py-24">
-        <Reveal>
+      <section id="template" className="scroll-mt-20 overflow-hidden py-24">
+        <Reveal className="px-6">
           <Judul kecil="Pilih Gaya Kalian" besar="Koleksi Template" />
         </Reveal>
-        <div className="mx-auto mt-16 flex max-w-6xl flex-wrap justify-center gap-14">
-          {daftarTemplate.map((t, i) => (
-            <Reveal key={t.id} tunda={i * 150} className="w-[280px] text-center">
-              <PreviewHp slug={t.demoSlug} />
-              <h3 className={`${serif.className} mt-8 text-2xl`}>{t.nama}</h3>
-              <p className="mt-2 text-sm font-light text-[#efe6d2]/60">{t.deskripsi}</p>
-              <div className="mt-6 flex justify-center gap-3">
-                <Link href={`/u/${t.demoSlug}?to=Tamu Undangan`} target="_blank" className={tombolGaris}>
-                  Demo
-                </Link>
-                <a
-                  href={linkWa(`Halo, saya mau pesan undangan digital dengan template "${t.nama}".`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={tombolEmas}
-                >
-                  Pilih
-                </a>
+        <div className="mt-14">
+          <Karusel label="Koleksi Template">
+            {daftarTemplate.map((t) => (
+              <div key={t.id} className="text-center">
+                <PreviewHp slug={t.demoSlug} />
+                <h3 className={`${serif.className} mt-8 text-2xl`}>{t.nama}</h3>
+                <p className="mx-auto mt-2 max-w-[280px] text-sm font-light text-[#efe6d2]/60">{t.deskripsi}</p>
+                <div className="mt-6 flex justify-center gap-3">
+                  <Link href={`/u/${t.demoSlug}?to=Tamu Undangan`} target="_blank" className={tombolGaris}>
+                    Demo
+                  </Link>
+                  <a
+                    href={linkWa(`Halo, saya mau pesan undangan digital dengan template "${t.nama}".`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={tombolEmas}
+                  >
+                    Pilih
+                  </a>
+                </div>
               </div>
-            </Reveal>
-          ))}
+            ))}
+          </Karusel>
         </div>
       </section>
 

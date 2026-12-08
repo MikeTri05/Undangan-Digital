@@ -19,15 +19,21 @@ export const daftarTemplate: TemplateInfo[] = [
     demoSlug: "demo-floral",
   },
   {
+    id: "nias",
+    nama: "Nias",
+    deskripsi: "Hitam, emas foil, dan beludru merah dengan mahkota Ni'ohulayo dan motif Nias bermakna.",
+    demoSlug: "demo-nias",
+  },
+  {
+    id: "chindo",
+    nama: "Tionghoa · 囍",
+    deskripsi: "Merah, emas, dan krem: pintu istana 喜 yang terbuka, lentera, dan angpao digital.",
+    demoSlug: "demo-chindo",
+  },  
+  {
     id: "story",
-    nama: "Story Mode",
+    nama: "Story",
     deskripsi: "Seperti Instagram Story: ketuk untuk lanjut, stiker polling, countdown, dan link.",
     demoSlug: "demo-story",
   },
-  {
-    id: "nias",
-    nama: "Adat Nias",
-    deskripsi: "Hitam, emas foil, dan beludru merah dengan mahkota Ni'ohulayo dan motif Nias bermakna.",
-    demoSlug: "demo-nias",
-  },  
 ];

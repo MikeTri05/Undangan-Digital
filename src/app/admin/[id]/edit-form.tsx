@@ -101,7 +101,7 @@ export default function EditForm({ id }: { id: string }) {
   }, [id]);
 
   // ---------- pengubah isi form ----------
-  const ubahMempelai = (pihak: Pihak, kunci: "nama" | "panggilan" | "orang_tua", nilai: string) =>
+  const ubahMempelai = (pihak: Pihak, kunci: "nama" | "panggilan" | "orang_tua" | "nama_tionghoa", nilai: string) =>
     setC((p) => ({ ...p, [pihak]: { ...p[pihak], [kunci]: nilai } }));
 
   const ubahAcara = (i: number, kunci: keyof Acara, nilai: string) =>
@@ -272,6 +272,14 @@ export default function EditForm({ id }: { id: string }) {
               value={c[pihak].orang_tua}
               onChange={(e) => ubahMempelai(pihak, "orang_tua", e.target.value)}
               placeholder={pihak === "mempelai_pria" ? "Putra dari Bapak ... & Ibu ..." : "Putri dari Bapak ... & Ibu ..."}
+              className={inputCls}
+            />
+          </Kolom>
+          <Kolom label="Nama Tionghoa (opsional, untuk template Chindo)">
+            <input
+              value={c[pihak].nama_tionghoa ?? ""}
+              onChange={(e) => ubahMempelai(pihak, "nama_tionghoa", e.target.value)}
+              placeholder="陈伟明"
               className={inputCls}
             />
           </Kolom>
