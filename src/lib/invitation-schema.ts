@@ -28,6 +28,7 @@ export const contentSchema = z.object({
   foto_sampul: z.union([z.string().url(), z.literal("")]).optional(),
   galeri: z.array(z.string().url()).default([]),
   amplop: z.array(rekeningSchema).default([]),
+  musik: z.string().url().optional(),
 });
 
 export type InvitationContent = z.infer<typeof contentSchema>;

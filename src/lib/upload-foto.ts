@@ -15,3 +15,17 @@ export async function uploadFoto(invitationId: string, file: File): Promise<stri
 
   return supabase.storage.from("undangan").getPublicUrl(path).data.publicUrl;
 }
+
+export async function uploadAudio(invitationId: string, file: File): Promise<string> {
+  const ext = file.name.split(".").pop()?.toLowerCase() || "mp3";
+  const path = `${invitationId}/musik-${Date.now()}.${ext}`;
+
+  const supabase = createClient();
+  const { error } = await supabase.storage.from("undangan").upload(path, file, {
+    contentType: file.type || "audio/mpeg",
+    cacheControl: "31536000",
+  });
+  if (error) throw error;
+
+  return supabase.storage.from("undangan").getPublicUrl(path).data.publicUrl;
+}

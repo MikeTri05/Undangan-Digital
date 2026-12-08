@@ -62,3 +62,26 @@ body {
   .reveal { opacity: 1; transform: none; transition: none; }
   .animasi-kenburns { animation: none; }
 }
+
+/* ===== Galeri berjalan ===== */
+@keyframes geser-kiri {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes geser-kanan {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.marquee-kiri { animation: geser-kiri 45s linear infinite; }
+.marquee-kanan { animation: geser-kanan 45s linear infinite; }
+
+.marquee:hover > div,
+.marquee:active > div {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-kiri, .marquee-kanan { animation: none; }
+}

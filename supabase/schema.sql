@@ -188,3 +188,11 @@ create policy "admin ubah foto" on storage.objects
 
 create policy "admin hapus foto" on storage.objects
   for delete to authenticated using (bucket_id = 'undangan');
+
+update storage.buckets
+set file_size_limit = 10485760,  -- 10 MB
+    allowed_mime_types = array[
+      'image/jpeg', 'image/png', 'image/webp',
+      'audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/ogg'
+    ]
+where id = 'undangan';

@@ -8,6 +8,8 @@ import RsvpForm from "@/components/undangan/rsvp-form";
 import Wishes from "@/components/undangan/wishes";
 import Gerbang from "@/components/undangan/gerbang";
 import Reveal from "@/components/undangan/reveal";
+import GaleriBerjalan from "@/components/undangan/galeri-berjalan";
+import NavCepat, { type NavItem } from "@/components/undangan/nav-cepat";
 import { Sudut, Pemisah } from "./ornamen";
 
 const serif = Cormorant_Garamond({
@@ -22,6 +24,23 @@ const KREM = "text-[#efe6d2]";
 const EMAS = "text-[#d4af61]";
 const tombolEmas =
   "inline-block rounded-full bg-[linear-gradient(90deg,#b8892d,#f5dc96,#b8892d)] bg-[length:200%_100%] px-7 py-2.5 text-xs font-medium uppercase tracking-[0.25em] text-[#0f0d0a] transition-[background-position] duration-700 hover:bg-right";
+const tombolGaris =
+  "inline-block rounded-full border border-[#d4af61]/50 px-7 py-2.5 text-xs uppercase tracking-[0.25em] text-[#f0d68c] transition hover:bg-[#d4af61] hover:text-[#0f0d0a]";
+
+type Acara = InvitationContent["acara"][number];
+
+function linkKalender(a: Acara, judul: string) {
+  const mulai = new Date(a.tanggal);
+  const selesai = new Date(mulai.getTime() + 2 * 3_600_000);
+  const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `${a.nama} ${judul}`,
+    dates: `${f(mulai)}/${f(selesai)}`,
+    location: `${a.lokasi}, ${a.alamat}`,
+  });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
 
 function Judul({ kecil, besar }: { kecil: string; besar: string }) {
   return (
@@ -53,8 +72,18 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
   const pertama = c.acara[0];
   const pria = c.mempelai_pria.panggilan;
   const wanita = c.mempelai_wanita.panggilan;
+  const judulAcara = `${pria} & ${wanita}`;
   const latarFoto = c.foto_sampul ? { backgroundImage: `url(${c.foto_sampul})` } : undefined;
   const sudutCls = "absolute h-20 w-20 sm:h-28 sm:w-28";
+
+  const navItems: NavItem[] = [
+    { id: "mempelai", label: "Mempelai", ikon: "mempelai" },
+    { id: "acara", label: "Acara", ikon: "acara" },
+    ...(c.galeri.length > 0 ? [{ id: "galeri", label: "Galeri", ikon: "galeri" } as NavItem] : []),
+    { id: "rsvp", label: "RSVP", ikon: "rsvp" },
+    ...(c.amplop.length > 0 ? [{ id: "amplop", label: "Amplop", ikon: "amplop" } as NavItem] : []),
+    { id: "ucapan", label: "Ucapan", ikon: "ucapan" },
+  ];
 
   const sampul = (
     <div
@@ -86,7 +115,7 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
   );
 
   return (
-    <Gerbang sampul={sampul}>
+    <Gerbang sampul={sampul} musik={c.musik}>
       <main className={`${sans.className} min-h-screen overflow-x-hidden bg-[#0f0d0a] ${KREM}`}>
         {/* Hero */}
         <section className="relative flex min-h-svh items-center justify-center overflow-hidden px-6 text-center">
@@ -121,7 +150,10 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
         )}
 
         {/* Mempelai */}
-        <section className="bg-[radial-gradient(ellipse_at_top,rgba(212,175,97,0.08),transparent_60%)] px-6 py-24">
+        <section
+          id="mempelai"
+          className="scroll-mt-4 bg-[radial-gradient(ellipse_at_top,rgba(212,175,97,0.08),transparent_60%)] px-6 py-24"
+        >
           <Reveal>
             <Judul kecil="Dengan memohon rahmat Tuhan" besar="Kedua Mempelai" />
           </Reveal>
@@ -139,7 +171,7 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
         </section>
 
         {/* Acara */}
-        <section className="bg-[#15120e] px-6 py-24">
+        <section id="acara" className="scroll-mt-4 bg-[#15120e] px-6 py-24">
           <Reveal>
             <Judul kecil="Save the Date" besar="Rangkaian Acara" />
           </Reveal>
@@ -155,11 +187,21 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
                     <p className="mt-8 text-[11px] uppercase tracking-[0.3em] opacity-50">Bertempat di</p>
                     <p className={`${serif.className} mt-2 text-xl`}>{a.lokasi}</p>
                     <p className="mt-1 text-sm font-light opacity-60">{a.alamat}</p>
-                    {a.maps_url && (
-                      <a href={a.maps_url} target="_blank" rel="noopener noreferrer" className={`${tombolEmas} mt-8`}>
-                        Lihat Lokasi
+                    <div className="mt-8 flex flex-wrap justify-center gap-3">
+                      {a.maps_url && (
+                        <a href={a.maps_url} target="_blank" rel="noopener noreferrer" className={tombolEmas}>
+                          Lihat Lokasi
+                        </a>
+                      )}
+                      <a
+                        href={linkKalender(a, judulAcara)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={tombolGaris}
+                      >
+                        Simpan ke Kalender
                       </a>
-                    )}
+                    </div>
                   </div>
                 </div>
               </Reveal>
@@ -169,23 +211,18 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
 
         {/* Galeri */}
         {c.galeri.length > 0 && (
-          <section className="px-4 py-24">
-            <Reveal>
+          <section id="galeri" className="scroll-mt-4 py-24">
+            <Reveal className="px-6">
               <Judul kecil="Momen Bahagia" besar="Galeri" />
             </Reveal>
-            <div className="mx-auto mt-16 max-w-4xl columns-2 gap-3 sm:columns-3">
-              {c.galeri.map((src, i) => (
-                <Reveal key={src} tunda={(i % 3) * 120} className="mb-3 break-inside-avoid overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" loading="lazy" className="w-full transition duration-700 hover:scale-105" />
-                </Reveal>
-              ))}
-            </div>
+            <Reveal className="mt-16">
+              <GaleriBerjalan foto={c.galeri} />
+            </Reveal>
           </section>
         )}
 
         {/* RSVP */}
-        <section className="bg-[#15120e] px-6 py-24 text-center">
+        <section id="rsvp" className="scroll-mt-4 bg-[#15120e] px-6 py-24 text-center">
           <Reveal>
             <Judul kecil="RSVP" besar="Konfirmasi Kehadiran" />
             <p className="mx-auto mt-6 max-w-md text-sm font-light leading-relaxed opacity-70">
@@ -198,7 +235,7 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
 
         {/* Amplop digital */}
         {c.amplop.length > 0 && (
-          <section className="px-6 py-24 text-center">
+          <section id="amplop" className="scroll-mt-4 px-6 py-24 text-center">
             <Reveal>
               <Judul kecil="Tanda Kasih" besar="Amplop Digital" />
               <p className="mx-auto mt-6 max-w-md text-sm font-light leading-relaxed opacity-70">
@@ -222,7 +259,7 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
         )}
 
         {/* Ucapan */}
-        <section className="bg-[#15120e] px-6 py-24 text-center">
+        <section id="ucapan" className="scroll-mt-4 bg-[#15120e] px-6 py-24 text-center">
           <Reveal>
             <Judul kecil="Doa & Ucapan" besar="Untuk Mempelai" />
             <Wishes slug={slug} tamu={tamu} awal={ucapan} gelap />
@@ -230,7 +267,7 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
         </section>
 
         {/* Penutup */}
-        <footer className="relative overflow-hidden px-6 py-24 text-center">
+        <footer className="relative overflow-hidden px-6 pb-36 pt-24 text-center">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(212,175,97,0.1),transparent_60%)]" />
           <Reveal className="relative">
             <p className="mx-auto max-w-md text-sm font-light leading-relaxed opacity-70">
@@ -250,6 +287,8 @@ export default function Elegan({ slug, content: c, tamu, ucapan }: TemplateProps
           </Reveal>
         </footer>
       </main>
+
+      <NavCepat items={navItems} />
     </Gerbang>
   );
 }

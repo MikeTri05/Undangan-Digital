@@ -7,6 +7,7 @@ import { contentSchema, type InvitationContent } from "@/lib/invitation-schema";
 import { kontenAwal } from "@/lib/default-content";
 import { daftarTemplate } from "@/templates/daftar";
 import FotoUploader from "@/components/admin/foto-uploader";
+import MusikUploader from "@/components/admin/musik-uploader";
 
 type Status = "draft" | "published" | "archived";
 type Acara = InvitationContent["acara"][number];
@@ -277,6 +278,13 @@ export default function EditForm({ id }: { id: string }) {
           maks={12}
           nilai={c.galeri}
           onChange={(urls) => setC((p) => ({ ...p, galeri: urls }))}
+        />
+      </Kartu>
+      <Kartu judul="Musik latar (opsional)">
+        <MusikUploader
+          invitationId={id}
+          nilai={c.musik}
+          onChange={(url) => setC((p) => ({ ...p, musik: url }))}
         />
       </Kartu>
       <Kartu judul="Kutipan pembuka (opsional)">
