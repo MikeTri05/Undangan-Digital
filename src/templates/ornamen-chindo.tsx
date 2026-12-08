@@ -68,7 +68,15 @@ const SHIO = ["鼠", "牛", "虎", "兔", "龙", "蛇", "马", "羊", "猴", "�
 
 const bulat = (n: number) => Math.round(n * 100) / 100;
 
-export function RodaShio({ font, className = "" }: { font: string; className?: string }) {
+export function RodaShio({
+  font,
+  className = "",
+  sorot = [],
+}: {
+  font: string;
+  className?: string;
+  sorot?: string[];
+}) {
   return (
     <svg viewBox="0 0 200 200" className={`${font} ${className}`} fill="none" stroke="currentColor" aria-hidden="true">
       <circle cx="100" cy="100" r="97" strokeWidth="1.5" />
@@ -80,6 +88,7 @@ export function RodaShio({ font, className = "" }: { font: string; className?: s
         const g = a + Math.PI / 12;
         const x = bulat(100 + 82 * Math.cos(a));
         const y = bulat(100 + 82 * Math.sin(a));
+        const nyala = sorot.includes(s);
         return (
           <g key={s}>
             <line
@@ -89,12 +98,14 @@ export function RodaShio({ font, className = "" }: { font: string; className?: s
               y2={bulat(100 + 92 * Math.sin(g))}
               strokeWidth="0.8"
             />
+            {nyala && <circle cx={x} cy={y} r="11" fill="#d9a441" stroke="#f3d27a" strokeWidth="1.5" />}
             <text
               x={x}
               y={y}
-              fill="currentColor"
+              fill={nyala ? "#8f1016" : "currentColor"}
               stroke="none"
               fontSize="15"
+              fontWeight={nyala ? 700 : undefined}
               textAnchor="middle"
               dominantBaseline="central"
               transform={`rotate(${i * 30} ${x} ${y})`}

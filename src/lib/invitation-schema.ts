@@ -5,6 +5,7 @@ const mempelaiSchema = z.object({
   panggilan: z.string(),
   orang_tua: z.string(),
   nama_tionghoa: z.string().optional(),
+  shio: z.string().optional(),  
 });
 
 const acaraSchema = z.object({

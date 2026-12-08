@@ -13,6 +13,7 @@ import PintuXi from "@/components/undangan/pintu-xi";
 import GaleriBulan from "@/components/undangan/galeri-bulan";
 import HitungLentera from "@/components/undangan/hitung-lentera";
 import { Lentera, SegelXi, Awan, PemisahAwan, RodaShio, SudutHuiwen, RantingMei } from "./ornamen-chindo";
+import { cariShio } from "@/lib/shio";
 
 const judul = Marcellus({ subsets: ["latin"], weight: "400" });
 const hanzi = Noto_Serif_SC({ weight: ["500", "700"], preload: false });
@@ -72,6 +73,8 @@ function Judul({ aksara, kecil, besar }: { aksara?: string; kecil: string; besar
 }
 
 function Gulungan({ m, label }: { m: InvitationContent["mempelai_pria"]; label: string }) {
+  const shio = cariShio(m.shio);
+
   return (
     <div className="flex w-56 flex-col items-center text-center">
       <div className="h-3 w-36 rounded-full bg-[#7d0d12] shadow" />
@@ -89,6 +92,12 @@ function Gulungan({ m, label }: { m: InvitationContent["mempelai_pria"]; label: 
       <p className={`mt-6 text-[11px] uppercase tracking-[0.35em] ${MERAH}`}>{label}</p>
       <h3 className={`${judul.className} mt-2 text-2xl`}>{m.nama}</h3>
       <p className="mt-2 text-sm font-light leading-relaxed opacity-75">{m.orang_tua}</p>
+      {shio && (
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#d9a441] bg-white/80 px-4 py-1.5 text-xs tracking-wide shadow-sm">
+          <span className={`${hanzi.className} text-base font-bold text-[#b0151c]`}>{shio.hanzi}</span>
+          Shio {shio.nama}
+        </p>
+      )}
     </div>
   );
 }
@@ -101,6 +110,9 @@ export default function Chindo({ slug, content: c, tamu, ucapan, kartu: kartuMas
   const adaAmplop = c.amplop.length > 0 || !!c.alamat_kado;
   const latarFoto = c.foto_sampul ? { backgroundImage: `url(${c.foto_sampul})` } : undefined;
   const namaHanzi = [c.mempelai_pria.nama_tionghoa, c.mempelai_wanita.nama_tionghoa].filter(Boolean);
+  const shioPasangan = [cariShio(c.mempelai_pria.shio)?.hanzi, cariShio(c.mempelai_wanita.shio)?.hanzi].filter(
+    (h): h is NonNullable<typeof h> => !!h,
+  );  
 
   const navItems: ItemLentera[] = [
     { id: "mempelai", label: "Mempelai", hanzi: "新人" },
@@ -169,6 +181,7 @@ export default function Chindo({ slug, content: c, tamu, ucapan, kartu: kartuMas
           <section className={`${SEKSI} bg-[#b0151c] px-6 py-24 text-center text-[#fbf3e4]`}>
             <RodaShio
               font={hanzi.className}
+              sorot={shioPasangan}
               className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[30rem] -translate-x-1/2 -translate-y-1/2 text-[#f3d27a]/15 sm:w-[38rem]"
             />
             <AwanLatar className="left-[3%] top-6 h-10 w-24 opacity-40" warna="#f3d27a" />

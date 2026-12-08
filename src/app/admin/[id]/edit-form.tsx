@@ -9,6 +9,7 @@ import { daftarTemplate } from "@/templates/daftar";
 import FotoUploader from "@/components/admin/foto-uploader";
 import MusikUploader from "@/components/admin/musik-uploader";
 import BagianTambahan from "@/components/admin/bagian-tambahan";
+import { DAFTAR_SHIO } from "@/lib/shio";
 
 type Status = "draft" | "published" | "archived";
 type Acara = InvitationContent["acara"][number];
@@ -101,7 +102,7 @@ export default function EditForm({ id }: { id: string }) {
   }, [id]);
 
   // ---------- pengubah isi form ----------
-  const ubahMempelai = (pihak: Pihak, kunci: "nama" | "panggilan" | "orang_tua" | "nama_tionghoa", nilai: string) =>
+  const ubahMempelai = (pihak: Pihak, kunci: "nama" | "panggilan" | "orang_tua" | "nama_tionghoa" | "shio", nilai: string) =>
     setC((p) => ({ ...p, [pihak]: { ...p[pihak], [kunci]: nilai } }));
 
   const ubahAcara = (i: number, kunci: keyof Acara, nilai: string) =>
@@ -282,6 +283,20 @@ export default function EditForm({ id }: { id: string }) {
               placeholder="陈伟明"
               className={inputCls}
             />
+          </Kolom>
+          <Kolom label="Shio (opsional, untuk template Chindo)">
+            <select
+              value={c[pihak].shio ?? ""}
+              onChange={(e) => ubahMempelai(pihak, "shio", e.target.value)}
+              className={inputCls}
+            >
+              <option value="">Tidak ditampilkan</option>
+              {DAFTAR_SHIO.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.hanzi} {s.nama}
+                </option>
+              ))}
+            </select>
           </Kolom>
         </Kartu>
       ))}
