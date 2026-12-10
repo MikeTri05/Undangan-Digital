@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { GAYA } from "./gaya";
+import { useModeDemo } from "./mode-demo";
 
 export type Ucapan = { id: string; nama: string; pesan: string };
 
@@ -10,6 +11,7 @@ type Props = { slug: string; tamu?: string; awal: Ucapan[]; gelap?: boolean; var
 
 export default function Wishes({ slug, tamu, awal, gelap = false, varian }: Props) {
   const g = GAYA[varian ?? (gelap ? "gelap" : "terang")];
+  const demo = useModeDemo();
   const [daftar, setDaftar] = useState<Ucapan[]>(awal);
   const [nama, setNama] = useState(tamu ?? "");
   const [pesan, setPesan] = useState("");
@@ -22,17 +24,24 @@ export default function Wishes({ slug, tamu, awal, gelap = false, varian }: Prop
 
     setLoading(true);
     setGagal(false);
-    const { error } = await createClient().rpc("kirim_ucapan", {
-      p_slug: slug,
-      p_nama: nama,
-      p_pesan: pesan,
-    });
-    setLoading(false);
 
-    if (error) {
-      setGagal(true);
-      return;
+    if (demo) {
+      // Mode demo: ucapan hanya tampil di layar pengunjung ini
+      await new Promise((r) => setTimeout(r, 600));
+    } else {
+      const { error } = await createClient().rpc("kirim_ucapan", {
+        p_slug: slug,
+        p_nama: nama,
+        p_pesan: pesan,
+      });
+      if (error) {
+        setLoading(false);
+        setGagal(true);
+        return;
+      }
     }
+
+    setLoading(false);
     setDaftar([{ id: `baru-${Date.now()}`, nama: nama.trim(), pesan: pesan.trim() }, ...daftar]);
     setPesan("");
   }
@@ -60,6 +69,7 @@ export default function Wishes({ slug, tamu, awal, gelap = false, varian }: Prop
         <button type="submit" disabled={loading} className={g.tombol}>
           {loading ? "Mengirim..." : "Kirim ucapan"}
         </button>
+        {demo && <p className={`text-center text-xs ${g.redup}`}>Mode demo · data tidak disimpan</p>}
         {gagal && <p className={`text-center ${g.galat}`}>Gagal mengirim, silakan coba lagi.</p>}
       </form>
 

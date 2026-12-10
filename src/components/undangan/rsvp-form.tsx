@@ -3,12 +3,14 @@
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { GAYA } from "./gaya";
+import { useModeDemo } from "./mode-demo";
 
 type Status = "idle" | "loading" | "sukses" | "gagal";
 type Props = { slug: string; tamu?: string; gelap?: boolean; varian?: keyof typeof GAYA };
 
 export default function RsvpForm({ slug, tamu, gelap = false, varian }: Props) {
   const g = GAYA[varian ?? (gelap ? "gelap" : "terang")];
+  const demo = useModeDemo();
   const [nama, setNama] = useState(tamu ?? "");
   const [hadir, setHadir] = useState(true);
   const [jumlah, setJumlah] = useState(1);
@@ -19,6 +21,14 @@ export default function RsvpForm({ slug, tamu, gelap = false, varian }: Props) {
     if (!nama.trim()) return;
 
     setStatus("loading");
+
+    if (demo) {
+      // Mode demo: hanya simulasi, tidak ada yang dikirim ke database
+      await new Promise((r) => setTimeout(r, 600));
+      setStatus("sukses");
+      return;
+    }
+
     const { error } = await createClient().rpc("kirim_rsvp", {
       p_slug: slug,
       p_nama: nama,
@@ -30,9 +40,12 @@ export default function RsvpForm({ slug, tamu, gelap = false, varian }: Props) {
 
   if (status === "sukses") {
     return (
-      <p className={`mx-auto mt-10 max-w-md text-center ${g.kotak}`}>
-        Terima kasih, konfirmasi Anda sudah kami terima.
-      </p>
+      <div className={`mx-auto mt-10 max-w-md text-center ${g.kotak}`}>
+        <p>Terima kasih, konfirmasi Anda sudah kami terima.</p>
+        {demo && (
+          <p className={`mt-3 text-xs ${g.redup}`}>Ini undangan contoh, jadi konfirmasi tidak benar-benar disimpan.</p>
+        )}
+      </div>
     );
   }
 
@@ -75,6 +88,7 @@ export default function RsvpForm({ slug, tamu, gelap = false, varian }: Props) {
         {status === "loading" ? "Mengirim..." : "Kirim konfirmasi"}
       </button>
 
+      {demo && <p className={`text-center text-xs ${g.redup}`}>Mode demo · data tidak disimpan</p>}
       {status === "gagal" && <p className={`text-center ${g.galat}`}>Gagal mengirim, silakan coba lagi.</p>}
     </form>
   );

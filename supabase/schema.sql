@@ -317,3 +317,73 @@ select owner_id, 'floral', 'demo-floral', 'published', content
 from public.invitations
 where slug = 'demo-rizky-ayu'
 on conflict (slug) do nothing;
+
+-- 1. Tandai undangan demo
+alter table public.invitations
+  add column if not exists demo boolean not null default false;
+
+update public.invitations
+set demo = true
+where slug in ('demo-rizky-ayu', 'demo-floral', 'demo-story', 'demo-nias', 'demo-chindo');
+
+-- 2. RSVP: undangan demo tidak disimpan
+create or replace function public.kirim_rsvp(
+  p_slug text, p_nama text, p_hadir boolean, p_jumlah int
+) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid;
+  v_demo boolean;
+begin
+  select id, demo into v_id, v_demo from public.invitations
+  where slug = p_slug and status = 'published'
+    and (expires_at is null or expires_at > now());
+  if v_id is null then
+    raise exception 'Undangan tidak ditemukan';
+  end if;
+  if v_demo then
+    return;
+  end if;
+  insert into public.rsvps (invitation_id, nama, hadir, jumlah)
+  values (v_id, trim(p_nama), p_hadir, p_jumlah);
+end; $$;
+
+-- 3. Ucapan: undangan demo tidak disimpan
+create or replace function public.kirim_ucapan(
+  p_slug text, p_nama text, p_pesan text
+) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid;
+  v_demo boolean;
+begin
+  select id, demo into v_id, v_demo from public.invitations
+  where slug = p_slug and status = 'published'
+    and (expires_at is null or expires_at > now());
+  if v_id is null then
+    raise exception 'Undangan tidak ditemukan';
+  end if;
+  if v_demo then
+    return;
+  end if;
+  insert into public.wishes (invitation_id, nama, pesan)
+  values (v_id, trim(p_nama), trim(p_pesan));
+end; $$;
+
+-- 4. Bersihkan data uji coba di undangan demo
+delete from public.rsvps
+where invitation_id in (select id from public.invitations where demo);
+
+delete from public.wishes
+where invitation_id in (select id from public.invitations where demo);
+
+-- 5. Ucapan contoh untuk setiap undangan demo
+insert into public.wishes (invitation_id, nama, pesan)
+select i.id, w.nama, w.pesan
+from public.invitations i
+cross join (values
+  ('Keluarga Bapak Hendra', 'Selamat menempuh hidup baru! Semoga menjadi keluarga yang harmonis, penuh cinta, dan selalu diberkati.'),
+  ('Sinta & Raka', 'Bahagia selalu untuk kalian berdua. Tidak sabar bertemu di hari bahagia nanti!'),
+  ('Teman Kuliah', 'Akhirnya! Semoga langgeng sampai kakek nenek. Selamat ya!')
+) as w(nama, pesan)
+where i.demo;

@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { createPublicClient } from "@/lib/supabase/public";
 import { contentSchema } from "@/lib/invitation-schema";
 import { templates } from "@/templates";
+import { ModeDemoProvider } from "@/components/undangan/mode-demo";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -15,7 +16,7 @@ type Props = {
   }>;
 };
 
-type Baris = { id: string; template_id: string; content: unknown };
+type Baris = { id: string; template_id: string; content: unknown; demo?: boolean };
 
 // ---------- data ----------
 async function getInvitation(slug: string, pratinjau?: string) {
@@ -30,7 +31,7 @@ async function getInvitation(slug: string, pratinjau?: string) {
     // Tamu biasa: hanya undangan yang sudah terbit (diatur oleh RLS)
     const { data } = await sb
       .from("invitations")
-      .select("id, template_id, content")
+      .select("id, template_id, content, demo")
       .eq("slug", slug)
       .maybeSingle();
     baris = data as Baris | null;
@@ -44,7 +45,7 @@ async function getInvitation(slug: string, pratinjau?: string) {
     return null;
   }
 
-  return { id: baris.id, templateId: baris.template_id, content: parsed.data };
+  return { id: baris.id, templateId: baris.template_id, content: parsed.data, demo: baris.demo === true };
 }
 
 async function getUcapan(invitationId: string) {
@@ -117,5 +118,9 @@ async function IsiUndangan({ params, searchParams }: Props) {
   const Template = templates[inv.templateId] ?? templates.elegan;
   const tamu = kartu?.nama ?? (typeof to === "string" ? to.slice(0, 60) : undefined);
 
-  return <Template slug={slug} content={inv.content} tamu={tamu} ucapan={ucapan} kartu={kartu} />;
+  return (
+    <ModeDemoProvider demo={inv.demo}>
+      <Template slug={slug} content={inv.content} tamu={tamu} ucapan={ucapan} kartu={kartu} />
+    </ModeDemoProvider>
+  );
 }
