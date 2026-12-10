@@ -10,7 +10,7 @@ export const daftarTemplate: TemplateInfo[] = [
     id: "elegan",
     nama: "Elegan Klasik",
     deskripsi: "Nuansa gelap dan emas dengan huruf serif klasik.",
-    demoSlug: "demo-rizky-ayu",
+    demoSlug: "demo-elegan-klasik",
   },
   {
     id: "floral",
@@ -28,7 +28,7 @@ export const daftarTemplate: TemplateInfo[] = [
     id: "chindo",
     nama: "Tionghoa · 囍",
     deskripsi: "Merah, emas, dan krem: pintu istana 喜 yang terbuka, lentera, dan angpao digital.",
-    demoSlug: "demo-chindo",
+    demoSlug: "demo-tionghoa",
   },  
   {
     id: "story",
